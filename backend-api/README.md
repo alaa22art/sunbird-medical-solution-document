@@ -7,7 +7,8 @@ the backend exposes, with its permission, request, response, examples and errors
 
 | Version | Released | Contents | Status |
 |---|---|---|---|
-| [**v1.1**](v1.1/README.md) | 9 Dec 2026 | Core admin (72) + EMR patients, encounters, dashboard (10) + FHIR R4 for external systems (7) | **Current** — running on Render |
+| [**v1.2**](v1.2/README.md) | 13 Dec 2026 | v1.1 + EMR ADT, vitals, diagnoses and patient by id (13) — 102 endpoints | **Current** — running on Render |
+| [v1.1](v1.1/README.md) | 9 Dec 2026 | Core admin (72) + EMR patients, encounters, dashboard (10) + FHIR R4 for external systems (7) | Superseded by v1.2 (one behaviour change, see changelog) |
 | [v1.0](v1.0/README.md) | 26 Oct 2026 | Core admin (72): auth, users, sessions, tenants, branches, groups, roles, modules, permissions, audit, security, dashboard | Superseded by v1.1 (all v1.0 endpoints unchanged) |
 
 What changed between versions: [CHANGELOG.md](CHANGELOG.md).
@@ -17,7 +18,7 @@ What changed between versions: [CHANGELOG.md](CHANGELOG.md).
 - Each `vX.Y/` folder is a full snapshot of the API at that release. Read the current one; older
   folders stay as a record and are not edited.
 - A new folder is added when a backend release changes what the frontend can call (for example
-  EMR sprint 2 will be `v1.2`). Every change is also listed in [CHANGELOG.md](CHANGELOG.md),
+  EMR sprint 2 part B will be `v1.3`). Every change is also listed in [CHANGELOG.md](CHANGELOG.md),
   and breaking changes are marked **BREAKING**.
 - All versions share the base path `/api/v1`. A doc version is not a URL version: the server
   always runs the latest release.
@@ -47,5 +48,5 @@ Test logins are shared privately and are never stored in this repository.
 ## Source
 
 Written by the backend team from the backend code (`zainaitriq/sunbird.core.backend`, `main`
-as of 13 Dec 2026). If a document and the running API disagree, report it: the document is
+as of 13 Dec 2026, merge of PR #71). If a document and the running API disagree, report it: the document is
 wrong or the API has a bug, and either way the backend team fixes it.

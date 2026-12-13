@@ -1,0 +1,57 @@
+meta {
+  name: Submit Bundle (501)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/fhir/Bundle
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "MR"
+                  }
+                ]
+              },
+              "system": "http://rmc.sa/fhir/identifier/mrn",
+              "value": "MRN-2026-00012"
+            }
+          ],
+          "name": [
+            {
+              "family": "Al-Dossari",
+              "given": [
+                "Nora"
+              ]
+            }
+          ],
+          "gender": "female",
+          "birthDate": "1999-02-03"
+        },
+        "request": {
+          "method": "POST",
+          "url": "Patient"
+        }
+      }
+    ]
+  }
+}
+
+docs {
+  Scaffold: a valid Bundle answers 501 OperationOutcome until sprint 2.
+}
