@@ -3,6 +3,47 @@
 Every change to what the frontend can call. **BREAKING** marks changes that need a frontend
 update. Dates are release dates (merge to `main`, deployed to Render).
 
+## v1.2 — 13 Dec 2026 (EMR sprint 2, part A)
+
+Core and FHIR unchanged. Docs: [v1.2](v1.2/README.md).
+
+### Changed
+
+- `PATCH /api/v1/emr/encounters/{rid}/status`: `FINISHED` or `CANCELLED` for an encounter with
+  an ACTIVE admission is now 409 `INVALID_STATUS_TRANSITION`. Close admitted encounters with
+  discharge or cancel admission. Screens that only use it for outpatient/emergency encounters
+  are not affected.
+
+### Added — EMR (screens)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /api/v1/emr/patients/{rid}` | `PATIENT_MGMT_READ` | Full patient by rid (same body as PUT) |
+| `POST /api/v1/emr/adt/admit` | `ADT_MGMT_CREATE` | Admit inpatient, A01 (201; 409 `ALREADY_ADMITTED`); can open the encounter from `patientRid` + `visitNumber` |
+| `POST /api/v1/emr/adt/register` | `ADT_MGMT_CREATE` | Outpatient/emergency visit, A04 (201; 409 `CONFLICT` if already registered or pre-admitted) |
+| `POST /api/v1/emr/adt/preadmit` | `ADT_MGMT_CREATE` | Pre-admission, A05 (201). Not in the API document |
+| `POST /api/v1/emr/adt/transfer` | `ADT_MGMT_UPDATE` | Transfer, A02 (201; 409 `NOT_ADMITTED`) |
+| `POST /api/v1/emr/adt/discharge` | `ADT_MGMT_UPDATE` | Discharge, A03; encounter FINISHED (201; 409 `NOT_ADMITTED`) |
+| `PATCH /api/v1/emr/adt/admit/{rid}/cancel` | `ADT_MGMT_DELETE` | Cancel an ACTIVE admission, A11 |
+| `GET /api/v1/emr/patients/{rid}/admissions?page=&size=` | `ADT_MGMT_CREATE` or `PATIENT_MGMT_READ` | Paged, newest first. Not in the API document |
+| `POST /api/v1/emr/vitals` | `VITALS_CREATE` | One LOINC vital; server sets `abnormalFlag`, `isAbnormal`, `isCritical` (201) |
+| `GET /api/v1/emr/vitals/encounter/{rid}?page=&size=` | `VITALS_READ` | Paged, newest first (the API document shows a plain array) |
+| `POST /api/v1/emr/diagnoses` | `DIAGNOSIS_CREATE` | ICD-10 diagnosis (201; 409 `CONFLICT` for a second ACTIVE PRIMARY). Not in the API document |
+| `GET /api/v1/emr/encounters/{rid}/diagnoses?page=&size=` | `DIAGNOSIS_READ` | Paged, newest first. Not in the API document |
+| `PATCH /api/v1/emr/diagnoses/{rid}/status` | `DIAGNOSIS_CREATE` | ACTIVE ↔ RESOLVED, ENTERED_IN_ERROR; `version` required. Not in the API document |
+
+### Other changes
+
+- Error codes added (all 409): `ENCOUNTER_CLOSED`, `PATIENT_DECEASED`, `ALREADY_ADMITTED`,
+  `NOT_ADMITTED`. See the [integration guide](v1.2/integration-guide.md#4-emr-error-codes-and-what-the-ui-should-do).
+- ADT, vitals: event times in the future are 422 (2 minutes of clock difference allowed);
+  transfer and discharge cannot be dated before the latest transfer.
+- Permissions added: `ADT_MGMT_CREATE/UPDATE/DELETE`, `VITALS_CREATE/READ`,
+  `DIAGNOSIS_CREATE/READ`. The system NURSE role also got `LABORATORY_READ` and
+  `APPOINTMENT_MGMT_READ`. **Users must sign in again** to receive them.
+- One endpoint accepts any one of several permissions (`GET /emr/patients/{rid}/admissions`).
+- Bruno collection: new folders EMR-ADT, EMR-Vitals, EMR-Diagnoses and environment variable `adtMrn`.
+
 ## v1.1 — 9 Dec 2026 (EMR sprint 1)
 
 No Core endpoint changed. Docs: [v1.1](v1.1/README.md).
