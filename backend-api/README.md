@@ -1,0 +1,51 @@
+# Sunbird backend API documentation
+
+Documentation of the Sunbird Core X backend (Spring Boot) for the frontend team: every endpoint
+the backend exposes, with its permission, request, response, examples and errors.
+
+## Versions
+
+| Version | Released | Contents | Status |
+|---|---|---|---|
+| [**v1.1**](v1.1/README.md) | 9 Dec 2026 | Core admin (72) + EMR patients, encounters, dashboard (10) + FHIR R4 for external systems (7) | **Current** — running on Render |
+| [v1.0](v1.0/README.md) | 26 Oct 2026 | Core admin (72): auth, users, sessions, tenants, branches, groups, roles, modules, permissions, audit, security, dashboard | Superseded by v1.1 (all v1.0 endpoints unchanged) |
+
+What changed between versions: [CHANGELOG.md](CHANGELOG.md).
+
+## How the versions work
+
+- Each `vX.Y/` folder is a full snapshot of the API at that release. Read the current one; older
+  folders stay as a record and are not edited.
+- A new folder is added when a backend release changes what the frontend can call (for example
+  EMR sprint 2 will be `v1.2`). Every change is also listed in [CHANGELOG.md](CHANGELOG.md),
+  and breaking changes are marked **BREAKING**.
+- All versions share the base path `/api/v1`. A doc version is not a URL version: the server
+  always runs the latest release.
+
+## Layout of a version folder
+
+```
+vX.Y/
+  README.md              what is new, and a table of every endpoint with links
+  integration-guide.md   rules shared by all endpoints (cookies, formats, errors, paging, ...)
+  core/                  Core admin modules, one file per module
+  emr/                   EMR modules for the screens (from v1.1)
+  fhir/                  FHIR R4 for external systems (from v1.1)
+  collection/            Bruno request collection (from v1.1)
+```
+
+## Servers
+
+| | API | Swagger UI |
+|---|---|---|
+| Local | `http://localhost:8080/api/v1` | `http://localhost:8080/swagger-ui.html` |
+| Render (shared test) | `https://sunbird-core-backend.onrender.com/api/v1` | `https://sunbird-core-backend.onrender.com/swagger-ui.html` |
+
+Render's free plan sleeps after 15 minutes idle; the first request then takes about a minute.
+Test logins are shared privately and are never stored in this repository.
+
+## Source
+
+Written by the backend team from the backend code (`zainaitriq/sunbird.core.backend`, `main`
+as of 13 Dec 2026). If a document and the running API disagree, report it: the document is
+wrong or the API has a bug, and either way the backend team fixes it.
