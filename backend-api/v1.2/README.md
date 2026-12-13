@@ -1,6 +1,9 @@
-# Sunbird backend API — v1.2 (current)
+# Sunbird backend API — v1.2
 
-Released **13 Dec 2026** (EMR sprint 2, part A). Running on Render since then. 102 endpoints:
+> **Superseded by [v1.3](../v1.3/README.md)** (13 Dec 2026), which keeps these endpoints
+> (only `POST /fhir/Bundle` changed: it now applies Bundles). Read v1.3 for new work; this folder stays as the record of what v1.2 contained.
+
+Released **13 Dec 2026** (EMR sprint 2, part A). 102 endpoints:
 everything in [v1.1](../v1.1/README.md), plus 13 EMR endpoints for admission, transfer and
 discharge (ADT), vitals and diagnoses. One v1.1 endpoint changed behaviour (see below).
 

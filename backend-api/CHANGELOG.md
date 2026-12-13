@@ -3,6 +3,46 @@
 Every change to what the frontend can call. **BREAKING** marks changes that need a frontend
 update. Dates are release dates (merge to `main`, deployed to Render).
 
+## v1.3 — 13 Dec 2026 (EMR sprint 2, part B)
+
+Core and earlier EMR endpoints unchanged. Docs: [v1.3](v1.3/README.md).
+
+### Added — EMR (screens)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `POST /api/v1/emr/orders` | `LABORATORY_CREATE` (LAB) or `RADIOLOGY_CREATE` (RAD) | Place an order, HL7 NW (201; 409 `ORDER_NUMBER_EXISTS`) |
+| `PATCH /api/v1/emr/orders/{rid}/cancel` | `LABORATORY_DELETE` / `RADIOLOGY_DELETE` | Cancel while ORDERED; `cancelReason` required |
+| `GET /api/v1/emr/orders/encounter/{rid}?page=&size=` | `LABORATORY_READ` / `RADIOLOGY_READ` | Paged, newest first, only the types you may read (the API document shows a plain array) |
+| `POST /api/v1/emr/results` | `LABORATORY_UPDATE` / `RADIOLOGY_UPDATE` | Result with observations (201); moves the order to IN_PROGRESS or COMPLETED |
+| `GET /api/v1/emr/results/{rid}` | `LABORATORY_READ` / `RADIOLOGY_READ` | Result with observations |
+| `GET /api/v1/emr/results/critical?page=&size=` | `LABORATORY_READ` or `RADIOLOGY_READ` | Unacknowledged critical results with `patientMrn`, paged (the API document shows a plain array) |
+| `POST /api/v1/emr/results/{rid}/acknowledge` | LAB: `LABORATORY_READ` + `LABORATORY_APPROVE`; RAD: `RADIOLOGY_READ` + `RADIOLOGY_UPDATE` | Acknowledge a critical result; it leaves the critical list. Not in the API document |
+| `POST /api/v1/emr/appointments` | `APPOINTMENT_MGMT_CREATE` | Book, S12 (201; 409 `APPOINTMENT_ID_EXISTS`, `SLOT_TAKEN`) |
+| `PUT /api/v1/emr/appointments/{rid}` | `APPOINTMENT_MGMT_UPDATE` | Change, S13; partial, `version` required; status MODIFIED |
+| `PATCH /api/v1/emr/appointments/{rid}/cancel` | `APPOINTMENT_MGMT_DELETE` | Cancel, S14; `cancelReason` required |
+| `GET /api/v1/emr/appointments/today?clinicCode=&providerId=&status=&page=&size=` | `APPOINTMENT_MGMT_READ` | UTC day, in start order, paged |
+
+### Added and changed — FHIR (external systems only)
+
+- Added read and search for `ServiceRequest`, `DiagnosticReport`, `Observation` (search needs
+  `category`), `Appointment` and `Condition`; all listed in `/fhir/metadata`.
+- **Changed:** `POST /fhir/Bundle` now applies transaction Bundles all or nothing (it answered
+  501 before). Each entry needs the permission of its REST endpoint; a reference to an entry of
+  another resource type is 422; conflicts are 409; batch and message Bundles stay 501.
+
+### Other changes
+
+- Error codes added (all 409): `ORDER_NUMBER_EXISTS`, `APPOINTMENT_ID_EXISTS`, `SLOT_TAKEN`.
+- Permissions added: `RADIOLOGY_CREATE/READ/UPDATE/DELETE`, `LABORATORY_DELETE`. Role changes:
+  DOCTOR and TENANT_ADMIN get all of them; NURSE gets `RADIOLOGY_READ`; RECEPTIONIST gets
+  `APPOINTMENT_MGMT_DELETE`; LAB_TECHNICIAN gets `RADIOLOGY_CREATE/READ/UPDATE`. **Users must sign
+  in again** to receive them.
+- Swagger's core group now documents the `access_token` cookie instead of `bearerAuth`
+  (documentation only).
+- Bruno collection: new folders EMR-Orders, EMR-Results, EMR-Appointments, and FHIR searches and
+  Bundle examples.
+
 ## v1.2 — 13 Dec 2026 (EMR sprint 2, part A)
 
 Core and FHIR unchanged. Docs: [v1.2](v1.2/README.md).

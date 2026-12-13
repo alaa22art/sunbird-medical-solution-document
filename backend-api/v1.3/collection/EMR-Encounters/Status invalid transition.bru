@@ -1,0 +1,22 @@
+meta {
+  name: Status invalid transition
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/emr/encounters/{{encounterRid}}/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "ARRIVED",
+    "version": {{encounterVersion}}
+  }
+}
+
+docs {
+  After FINISHED: 409 INVALID_STATUS_TRANSITION.
+}

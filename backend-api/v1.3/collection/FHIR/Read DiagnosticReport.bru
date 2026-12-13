@@ -1,0 +1,15 @@
+meta {
+  name: Read DiagnosticReport
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/fhir/DiagnosticReport/{{resultFhirId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Run EMR Results / Record critical result first. result[] references Observation/lab-<rid>.
+}

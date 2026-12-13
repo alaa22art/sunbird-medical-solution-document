@@ -1,0 +1,22 @@
+meta {
+  name: Status IN_PROGRESS
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/emr/encounters/{{encounterRid}}/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "IN_PROGRESS",
+    "version": {{encounterVersion}}
+  }
+}
+
+script:post-response {
+  if (res.status === 200) { bru.setVar("encounterVersion", res.body.data.version); }
+}

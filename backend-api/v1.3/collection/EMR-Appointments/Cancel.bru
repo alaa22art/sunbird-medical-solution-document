@@ -1,0 +1,22 @@
+meta {
+  name: Cancel
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/emr/appointments/{{appointmentRid}}/cancel
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cancelReason": "Patient request",
+    "version": {{appointmentVersion}}
+  }
+}
+
+docs {
+  Needs APPOINTMENT_MGMT_DELETE (DOCTOR, RECEPTIONIST, TENANT_ADMIN).
+}

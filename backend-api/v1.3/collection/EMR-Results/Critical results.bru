@@ -1,0 +1,15 @@
+meta {
+  name: Critical results
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/emr/results/critical?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Poll every 60 seconds. Unacknowledged critical results, newest first.
+}
