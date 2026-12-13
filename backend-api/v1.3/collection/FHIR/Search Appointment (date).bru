@@ -1,0 +1,19 @@
+meta {
+  name: Search Appointment (date)
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/fhir/Appointment?date={{apptDay}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  bru.setVar("apptDay", new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+}
+
+docs {
+  Tomorrow (UTC); run EMR Appointments / Book first.
+}

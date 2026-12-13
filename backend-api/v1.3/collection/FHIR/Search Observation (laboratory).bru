@@ -1,0 +1,11 @@
+meta {
+  name: Search Observation (laboratory)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/fhir/Observation?category=laboratory&encounter=Encounter/{{labEncounterFhirId}}
+  body: none
+  auth: none
+}

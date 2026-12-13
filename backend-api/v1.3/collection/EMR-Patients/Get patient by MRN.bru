@@ -1,0 +1,15 @@
+meta {
+  name: Get patient by MRN
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/emr/patients/mrn/{{newMrn}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200) { bru.setVar("patientRid", res.body.data.rid); bru.setVar("patientVersion", res.body.data.version); }
+}

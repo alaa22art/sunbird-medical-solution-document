@@ -1,0 +1,34 @@
+meta {
+  name: Record critical result
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emr/results
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{labEncounterRid}},
+    "orderRid": {{orderRid}},
+    "resultType": "LAB",
+    "resultStatus": "F",
+    "fillerOrderNumber": "LAB-{{orderRid}}",
+    "performingLab": "CENTRAL-LAB",
+    "observations": [
+      { "obxSequence": 1, "valueType": "NM", "observationCode": "2951-2", "observationName": "Sodium", "observationValue": "138", "units": "mmol/L", "referenceRange": "135-145", "abnormalFlag": "N" },
+      { "obxSequence": 2, "valueType": "NM", "observationCode": "2823-3", "observationName": "Potassium", "observationValue": "6.8", "units": "mmol/L", "referenceRange": "3.5-5.1", "abnormalFlag": "HH" }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("resultRid", res.body.data.rid); bru.setVar("resultFhirId", res.body.data.fhirId); }
+}
+
+docs {
+  Potassium HH is critical: hasCritical true, the order becomes COMPLETED, the result appears in Critical results.
+}
