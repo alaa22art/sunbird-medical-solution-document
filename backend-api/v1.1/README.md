@@ -1,6 +1,9 @@
-# Sunbird backend API — v1.1 (current)
+# Sunbird backend API — v1.1
 
-Released **9 Dec 2026** (EMR sprint 1). Running on Render since then. 89 endpoints: the
+> **Superseded by [v1.2](../v1.2/README.md)** (13 Dec 2026). Read v1.2 for new work; this folder
+> stays as the record of what v1.1 contained.
+
+Released **9 Dec 2026** (EMR sprint 1). 89 endpoints: the
 72 Core admin endpoints from [v1.0](../v1.0/README.md), unchanged, plus 10 EMR endpoints for
 the screens and 7 FHIR endpoints for external systems.
 

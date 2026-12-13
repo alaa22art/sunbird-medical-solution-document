@@ -1,0 +1,24 @@
+meta {
+  name: Record vital (heart rate)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/emr/vitals
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{opdEncounterRid}},
+    "observationCode": "8867-4",
+    "valueNumeric": 72,
+    "unit": "/min"
+  }
+}
+
+docs {
+  Expect abnormalFlag N, referenceRange 60-100.
+}

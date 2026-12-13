@@ -1,0 +1,15 @@
+meta {
+  name: Get patient by rid
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/emr/patients/{{demoPatientRid}}
+  body: none
+  auth: none
+}
+
+docs {
+  Run 'Get demo patient by MRN' first to set demoPatientRid. Same body as PUT returns.
+}

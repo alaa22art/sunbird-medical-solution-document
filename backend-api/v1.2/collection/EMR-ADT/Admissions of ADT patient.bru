@@ -1,0 +1,15 @@
+meta {
+  name: Admissions of ADT patient
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/emr/patients/{{adtPatientRid}}/admissions?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Newest first, with status and current ward/room/bed.
+}

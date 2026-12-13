@@ -1,0 +1,37 @@
+meta {
+  name: Admit with new visit
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/admit
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{adtPatientRid}},
+    "visitNumber": "{{adtVisit}}",
+    "admitSource": "1",
+    "admitType": "R",
+    "wardCode": "WARD-A",
+    "roomCode": "RM-101",
+    "bedCode": "BED-A",
+    "attendingProviderId": "DR001",
+    "hospitalService": "MEDICINE"
+  }
+}
+
+script:pre-request {
+  bru.setVar("adtVisit", "VIS-ADT-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("admitRid", res.body.data.rid); bru.setVar("adtEncounterRid", res.body.data.encounterRid); bru.setVar("admitVersion", res.body.data.version); }
+}
+
+docs {
+  A01. Opens the encounter (patientRid + visitNumber) and admits in one call; or send encounterRid for an existing encounter. 409 ALREADY_ADMITTED when the patient has an ACTIVE admission: discharge or cancel it first.
+}
