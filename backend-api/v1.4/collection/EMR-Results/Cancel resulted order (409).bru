@@ -1,0 +1,21 @@
+meta {
+  name: Cancel resulted order (409)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/emr/orders/{{orderRid}}/cancel
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cancelReason": "Too late"
+  }
+}
+
+docs {
+  409 INVALID_STATUS_TRANSITION: the order has a result.
+}

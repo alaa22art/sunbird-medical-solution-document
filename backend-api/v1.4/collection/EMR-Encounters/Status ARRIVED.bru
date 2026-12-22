@@ -1,0 +1,22 @@
+meta {
+  name: Status ARRIVED
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/emr/encounters/{{encounterRid}}/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "ARRIVED",
+    "version": {{encounterVersion}}
+  }
+}
+
+script:post-response {
+  if (res.status === 200) { bru.setVar("encounterVersion", res.body.data.version); }
+}

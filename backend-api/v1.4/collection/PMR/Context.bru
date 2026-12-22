@@ -1,0 +1,16 @@
+meta {
+  name: Context
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/pmr/context
+  body: none
+  auth: none
+}
+
+docs {
+  Tenant, the tenant's branches (plate codes), the user's roles and permission codes, and the
+  saved PMR UI preferences (`{}` when none; `version` when saved). Load once after login.
+}

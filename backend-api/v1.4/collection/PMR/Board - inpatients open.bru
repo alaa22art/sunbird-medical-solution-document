@@ -1,0 +1,16 @@
+meta {
+  name: Board - inpatients open
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/pmr/board?patientClass=IP&encounterState=OPEN
+  body: none
+  auth: none
+}
+
+params:query {
+  patientClass: IP
+  encounterState: OPEN
+}
