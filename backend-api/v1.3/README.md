@@ -1,6 +1,9 @@
-# Sunbird backend API — v1.3 (current)
+# Sunbird backend API — v1.3
 
-Released **13 Dec 2026** (EMR sprint 2, part B). Running on Render since then. 123 endpoints:
+> **Superseded by [v1.4](../v1.4/README.md)** (22 Dec 2026), which keeps all of these endpoints
+> (two additive fields). Read v1.4 for new work; this folder stays as the record of v1.3.
+
+Released **13 Dec 2026** (EMR sprint 2, part B). 123 endpoints:
 everything in [v1.2](../v1.2/README.md), plus 11 EMR endpoints for lab and radiology orders,
 results with critical values, and appointments, and 10 FHIR read/search endpoints for external
 systems. No Core or earlier EMR endpoint changed.

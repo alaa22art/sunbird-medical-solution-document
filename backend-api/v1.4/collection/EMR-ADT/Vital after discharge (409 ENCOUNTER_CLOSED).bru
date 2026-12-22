@@ -1,0 +1,23 @@
+meta {
+  name: Vital after discharge (409 ENCOUNTER_CLOSED)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/emr/vitals
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{adtEncounterRid}},
+    "observationCode": "8867-4",
+    "valueNumeric": 72
+  }
+}
+
+docs {
+  Expect 409 ENCOUNTER_CLOSED.
+}

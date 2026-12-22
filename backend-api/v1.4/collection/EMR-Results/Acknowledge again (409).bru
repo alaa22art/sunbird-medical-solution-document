@@ -1,0 +1,15 @@
+meta {
+  name: Acknowledge again (409)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/emr/results/{{resultRid}}/acknowledge
+  body: none
+  auth: none
+}
+
+docs {
+  409 INVALID_STATUS_TRANSITION: already acknowledged.
+}

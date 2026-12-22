@@ -1,0 +1,11 @@
+meta {
+  name: Get result
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/emr/results/{{resultRid}}
+  body: none
+  auth: none
+}

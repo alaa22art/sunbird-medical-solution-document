@@ -3,6 +3,38 @@
 Every change to what the frontend can call. **BREAKING** marks changes that need a frontend
 update. Dates are release dates (merge to `main`, deployed to Render).
 
+## v1.4 — 22 Dec 2026 (PMR sprints 0 and 1)
+
+Docs: [v1.4](v1.4/README.md). Nothing breaking.
+
+### Added — PMR (screens, read only)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /api/v1/pmr/context` | `PMR_READ` | Tenant, branches with plate codes, roles, permission codes, saved PMR preferences |
+| `GET /api/v1/pmr/board?patientClass=&encounterState=&q=&branchId=&page=&size=` | `PMR_READ` | Plate cards (open + closed in the last 24 h), `counts.byClass` / `counts.byEncounterState`; size default 50, max 100; refreshed within ~5 s of a change |
+| `GET /api/v1/pmr/patients/{patientRid}/banner?encounterRid=` | `PMR_READ` | Banner with allergies, `allergyStatus` (ALG_HIGH / ALG / NKA / NR), alerts, `deceased`, `identityVerified`, `availableActions`; records a VIEW_RECORD audit event |
+
+### Changed (additive)
+
+- `GET/POST/PUT /api/v1/branches`: optional `plateCode` (3 upper-case letters, unique per
+  tenant; 400 if malformed, 409 if taken). Existing branches got a default.
+- EMR patient responses (`GET /emr/patients/{rid}`, `/mrn/{mrn}`, `/search`, `PUT /{rid}`):
+  `isDeceased`, `deceasedDatetime`. A discharge with condition EXPIRED or disposition 20 sets them.
+- FHIR Patient: `deceasedDateTime`.
+- Audit log: `actionType: READ`, `entityType: PATIENT` rows with `newValue.event = "VIEW_RECORD"`
+  when a PMR banner is opened.
+
+### Other changes
+
+- Permissions added: `PMR_READ`, `PMR_VIEW_NATIONALITY`, `ALLERGY_CREATE`, `ALLERGY_READ`,
+  `MEDICATION_READ`, `ENCOUNTER_LATE_ENTRY`; PHARMACIST also gets `LABORATORY_READ` and
+  `RADIOLOGY_READ`. **Users must sign in again** to receive them.
+- Outbound HL7 ADT^A01: MSH-7, EVN-2 and the admit time are 14 digits (were `…H24…`).
+- CORS hotfix (also live for v1.3): `X-Branch-Id`, `X-Tenant-Id`, `X-Trace-Id` allowed;
+  `X-Trace-Id` and `Location` exposed.
+- Swagger group `pmr` (`/api-docs/pmr`); Bruno folder PMR.
+
 ## v1.3 — 13 Dec 2026 (EMR sprint 2, part B)
 
 Core and earlier EMR endpoints unchanged. Docs: [v1.3](v1.3/README.md).

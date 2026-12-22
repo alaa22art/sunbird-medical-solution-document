@@ -1,0 +1,15 @@
+meta {
+  name: Acknowledge
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/emr/results/{{resultRid}}/acknowledge
+  body: none
+  auth: none
+}
+
+docs {
+  No body. LAB: LABORATORY_READ + LABORATORY_APPROVE; RAD: RADIOLOGY_READ + RADIOLOGY_UPDATE. The result leaves the critical list.
+}
