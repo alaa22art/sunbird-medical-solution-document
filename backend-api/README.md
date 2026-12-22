@@ -24,6 +24,17 @@ What changed between versions: [CHANGELOG.md](CHANGELOG.md).
 - All versions share the base path `/api/v1`. A doc version is not a URL version: the server
   always runs the latest release.
 
+## Open API gaps
+
+Released `vX.Y/` folders document **only** what is currently deployed. Frontend-reported bugs,
+clarifications, and missing capabilities against released versions are tracked in
+[`GAPS.md`](GAPS.md).
+
+Backend decides whether each item ships as a hotfix on the current version or in a new `vX.Y/`
+release (with an entry in [CHANGELOG.md](CHANGELOG.md)), then moves it to **Resolved** under the
+version it shipped in. Frontend should never treat open `New API` items in [`GAPS.md`](GAPS.md) as
+live endpoints.
+
 ## Layout of a version folder
 
 ```
