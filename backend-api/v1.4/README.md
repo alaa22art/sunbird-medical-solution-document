@@ -1,6 +1,10 @@
-# Sunbird backend API — v1.4 (current)
+# Sunbird backend API — v1.4
 
-Released **22 Dec 2026** (PMR sprints 0 and 1). Running on Render since then. 126 endpoints:
+> **Superseded by [v1.5](../v1.5/README.md)** (23 Dec 2026), which keeps all of these endpoints
+> (additive changes, and EMR `nationality` now needs `PMR_VIEW_NATIONALITY`). Read v1.5 for new
+> work; this folder stays as the record of v1.4.
+
+Released **22 Dec 2026** (PMR sprints 0 and 1). 126 endpoints:
 everything in [v1.3](../v1.3/README.md), plus the first 3 PMR endpoints (context, board,
 banner), and two additive changes to existing endpoints.
 

@@ -1,0 +1,38 @@
+meta {
+  name: Update patient
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/emr/patients/{{patientRid}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "version": {{patientVersion}},
+    "bloodType": "A-",
+    "contact": {
+      "phoneMobile": "0501112233",
+      "email": "layla.h@email.sa",
+      "addressLine1": "Olaya Street, Building 7",
+      "city": "Riyadh",
+      "region": "Riyadh Region",
+      "postalCode": "12211",
+      "country": "SAU",
+      "emergencyName": "Faisal Al-Harbi",
+      "emergencyRelation": "Husband",
+      "emergencyPhone": "0504445566"
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 200) { bru.setVar("patientVersion", res.body.data.version); }
+}
+
+docs {
+  Send the version you loaded. Running it twice without reloading shows 409 VERSION_CONFLICT.
+}

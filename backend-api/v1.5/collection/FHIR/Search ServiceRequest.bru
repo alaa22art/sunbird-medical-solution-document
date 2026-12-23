@@ -1,0 +1,15 @@
+meta {
+  name: Search ServiceRequest
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/fhir/ServiceRequest?encounter=Encounter/{{labEncounterFhirId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Run EMR Orders first.
+}

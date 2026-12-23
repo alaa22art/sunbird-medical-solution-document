@@ -1,0 +1,24 @@
+meta {
+  name: Save preferences
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/pmr/me/preferences
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "density": "table",
+    "groupBy": "ward"
+  }
+}
+
+docs {
+  Saves the caller's PMR UI preferences; fields left out keep their value. Add "version" from
+  Context (or the last save) once preferences exist; leave it out on the first save. Stale or
+  missing version → 409 VERSION_CONFLICT. Any signed-in user.
+}

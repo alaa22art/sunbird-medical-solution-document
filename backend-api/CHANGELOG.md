@@ -3,6 +3,43 @@
 Every change to what the frontend can call. **BREAKING** marks changes that need a frontend
 update. Dates are release dates (merge to `main`, deployed to Render).
 
+## v1.5 — 23 Dec 2026 (PMR sprint 2; fixes for GAP-007, GAP-013, GAP-017)
+
+Docs: [v1.5](v1.5/README.md). One behaviour change (nationality); everything else is additive.
+
+### Added — PMR (screens)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /api/v1/pmr/folders?branchId=` | `PMR_READ` | Folder pane: MY, one `WARD:<code>` per ward, PREADMIT, CLOSED_24H, NEW_RESULTS (`highlight` when > 0), with counts |
+| `GET /api/v1/pmr/list?folder=&groupBy=&sort=&encounterState=&q=&branchId=&page=&size=` | `PMR_READ` | Grouped list rows; tags SIMILAR_NAME / DECEASED / CLOSED; per-user `unread` |
+| `GET /api/v1/pmr/search?q=` | `PMR_READ` | Quick find by MRN, name (en/ar) or national id; at most 20; patients with or without an encounter |
+| `GET /api/v1/pmr/patients/{patientRid}/summary?encounterRid=` | `PMR_READ` | Summary tab with `earlyWarning` (NEWS2), `readmission30d` / `edReturn72h` (+ `readmissionOf` / `edReturnOf`), `activeDiagnoses` across encounters |
+| `GET /api/v1/pmr/patients/{patientRid}/visits?patientClass=&from=&page=&size=` | `PMR_READ` | Visits tab, newest first |
+| `GET /api/v1/pmr/patients/{patientRid}/results?category=&abnormalOnly=&encounterRid=&page=&size=` | `LABORATORY_READ` or `RADIOLOGY_READ` | Results tab across encounters, critical and abnormal first, per-user `unread` |
+| `POST /api/v1/pmr/patients/{patientRid}/results/seen` | `LABORATORY_READ` or `RADIOLOGY_READ` | 204; clears `unread`, `newAbnormal` and the board's `newResults` for the caller |
+| `GET /api/v1/pmr/patients/{patientRid}/orders?status=&from=&to=&encounterRid=&page=&size=` | `LABORATORY_READ` or `RADIOLOGY_READ` | Orders tab across encounters, newest first |
+| `GET /api/v1/pmr/practitioners?q=&page=&size=` | `PMR_READ` | Attending picker: active DOCTOR / NURSE users of the tenant |
+| `PUT /api/v1/pmr/me/preferences` | any signed-in user | Saves UI preferences with `version` (409 `VERSION_CONFLICT` when stale); fields left out keep their value |
+
+### Changed
+
+- **Behaviour change:** `GET /emr/patients/{rid}`, `/mrn/{mrn}`, `PUT /{rid}`, `GET /{rid}/log`
+  return `nationality: null` (and drop it from the change log) unless the caller has
+  `PMR_VIEW_NATIONALITY` or is a platform admin (GAP-013).
+- `GET /emr/results/critical`: optional `patientRid` (GAP-007).
+- `POST /emr/results/{rid}/acknowledge`: optional body `{ "actionTaken" }` (≤ 500 characters);
+  results return `acknowledgedActionTaken` (GAP-017).
+- `POST /emr/encounters`, `/emr/adt/register`, `/emr/adt/admit`: optional `patientType`
+  (`DC` = day case, HL7 PV1-18); responses return it. Attendings are stored as the practitioner's
+  user id; encounter and ADT responses add `attendingDisplay { en, ar }`.
+- PMR board and banner: `attendingDisplay`; board `attending.display` is now the attending's
+  name; class `DC` for day cases.
+- FHIR Encounter.class `SS` for a day case (an incoming `SS` is stored as day case).
+- PMR contract (`doc/pmr/CONTRACT_CHANGES.md` in the backend repo): `Diagnosis.display` is
+  `{ en, ar }`; `ListRow` encounter fields nullable (search rows without an encounter).
+- Audit log: `RESULTS_SEEN` and `PMR_PREFERENCES_SAVED` events.
+
 ## v1.4 — 22 Dec 2026 (PMR sprints 0 and 1)
 
 Docs: [v1.4](v1.4/README.md). Nothing breaking.
