@@ -1,0 +1,23 @@
+meta {
+  name: Discharge
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/discharge
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{adtEncounterRid}},
+    "dischargeDisposition": "01",
+    "dischargeCondition": "GOOD"
+  }
+}
+
+docs {
+  A03. Encounter FINISHED, admission DISCHARGED. Do not send EXPIRED on a demo patient: it records the patient as deceased (the patient then returns isDeceased: true with deceasedDatetime, and later clinical writes answer 409 PATIENT_DECEASED).
+}

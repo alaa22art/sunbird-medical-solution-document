@@ -1,7 +1,7 @@
 # Backend API — Open Gaps
 
 > **Not deployed.** Items here are frontend-reported bugs, clarifications, and missing API
-> capabilities found against a released version (current: [`v1.4`](v1.4/README.md)). Do not treat
+> capabilities found against a released version (current: [`v1.5`](v1.5/README.md)). Do not treat
 > open `New API` items as live endpoints until they are released in a new `vX.Y/` folder and
 > recorded in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -18,146 +18,19 @@
 
 ---
 
-## Open — against v1.3 (answered 23 Dec 2026; current release: v1.4)
+## Open (answered 23 Dec 2026; current release: v1.5)
 
 | ID | Type | Module / Screen | Topic | Status |
 |---|---|---|---|---|
-| [GAP-006](#gap-006) | New API | PMR / S05 | List results by patient or encounter | Answered — PMR sprint 2 |
-| [GAP-007](#gap-007) | New API | PMR / S05 | Filter critical results by patient | Answered — next backend hotfix |
-| [GAP-008](#gap-008) | New API | PMR / S05 | NEWS2 early warning score and band | Answered — PMR sprint 2 |
-| [GAP-009](#gap-009) | New API | PMR / S05 | Readmission (30 days) and ED return (72 h) flags | Answered — PMR sprint 2 |
-| [GAP-010](#gap-010) | New API | PMR / S05 | Active diagnoses across all of a patient's visits | Answered — PMR sprints 2–3 |
-| [GAP-011](#gap-011) | Clarification | PMR / S05 | Display name for attending provider IDs | Answered — PMR sprint 2 |
-| [GAP-012](#gap-012) | Clarification | PMR / S05 | How a day case (DC) is identified | Answered — PMR sprint 2 |
-| [GAP-013](#gap-013) | Clarification | PMR / S05 | Permission that controls nationality visibility | Answered — next backend hotfix |
 | [GAP-014](#gap-014) | New API | PMR / S18 | Late entry documentation on closed encounters | Answered — PMR sprint 4 |
 | [GAP-015](#gap-015) | New API | PMR / S15 | Lab and radiology order catalogue lookup | Answered — waiting for business input |
 | [GAP-016](#gap-016) | New API | PMR / S16 | Ward/room/bed location catalogue and cross-branch transfer | Answered — waiting for business input |
-| [GAP-017](#gap-017) | Clarification | PMR / S05, S19 | Critical result acknowledgement `actionTaken` note | Answered — next backend hotfix |
-| [GAP-018](#gap-018) | New API | PMR / S08 Orders | Patient-level orders across encounters | Answered — PMR sprint 2 |
 | [GAP-019](#gap-019) | New API | PMR / S09 Vitals | Patient-level vitals and date-range filtering | Answered — PMR sprint 3 |
 | [GAP-020](#gap-020) | New API | PMR / S10 Diagnoses | Diagnosis history across encounters | Answered — PMR sprint 3 |
 | [GAP-021](#gap-021) | New API | PMR / S11 Appointments | Patient appointment history and server-side filtering | Answered — PMR sprint 3 |
 | [GAP-022](#gap-022) | New API | PMR / S12 Allergies & Medications | Patient medication list | Answered — PMR sprint 3 |
 | [GAP-023](#gap-023) | New API | PMR / S13 Coverage | Patient coverage and pre-authorisations | Answered — deferred (NPHIES phase) |
 | [GAP-024](#gap-024) | New API | PMR / S14 Audit | Patient-scoped clinical audit history | Answered — PMR sprint 4 |
-
-<a id="gap-006"></a>
-### GAP-006 — List results by patient or encounter
-
-- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Orders and results card
-- **Current:** [`v1.3/emr/08-results.md`](v1.3/emr/08-results.md) can read one result by `rid` and list
-  unacknowledged critical results. It cannot list a patient's or an encounter's results, and orders
-  do not return the `rid` of their result.
-- **What is needed:** A paged list of results with their observations for a patient or an encounter,
-  newest first, and a way to get the count of new abnormal results shown on the card.
-- **Constraint:** Return only the types the caller may read (`LABORATORY_READ`, `RADIOLOGY_READ`), as
-  the existing lists do. Until then the card shows "Recent results: Not available yet".
-- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2**: `GET /pmr/patients/{rid}/results` (lab and
-  radiology with observations, critical and abnormal first, newest first, only the types the
-  caller may read) and the "new results" count per user (`POST /pmr/patients/{rid}/results/seen`
-  clears it; the board already returns `newResults`).
-
-<a id="gap-007"></a>
-### GAP-007 — Filter critical results by patient
-
-- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Safety and alerts card
-- **Current:** `GET /emr/results/critical` in [`v1.3/emr/08-results.md`](v1.3/emr/08-results.md) accepts
-  only `page` and `size`, and returns unacknowledged critical results for the whole tenant.
-- **What is needed:** A patient filter (for example `patientRid`) on this endpoint, or an equivalent
-  patient-level list.
-- **Privacy and safety constraint:** To show one patient's critical results, the browser must download
-  other patients' results every 60 seconds and discard them. It reads at most 500 rows, so on a longer
-  list the page can only say that not all critical results could be checked.
-- **Backend answer (23 Dec 2026):** Agreed, it is a privacy issue. Fixed in the next backend hotfix: optional
-  `patientRid` on `GET /emr/results/critical` (only that patient's unacknowledged critical
-  results, same permissions). The PMR results tab (sprint 2) also lists them per patient.
-
-<a id="gap-008"></a>
-### GAP-008 — NEWS2 early warning score and band
-
-- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Latest vitals card
-- **Current:** [`v1.3/emr/05-vitals.md`](v1.3/emr/05-vitals.md) returns individual vital signs with flags,
-  but no early warning score.
-- **What is needed:** The NEWS2 score, its band (low, medium, high) and the time it applies to, with an
-  explicit state for when there are not enough readings to calculate it.
-- **Clinical safety constraint:** The PMR blueprint assigns this calculation to the backend. Frontend
-  will not calculate or estimate it, and shows "NEWS2: Not available yet".
-- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2** in the summary (`GET /pmr/patients/{rid}/summary`):
-  NEWS2 (Royal College of Physicians NEWS2, scale 1 for SpO2) computed by the backend from the
-  latest LOINC vitals, with `score`, `band` (low | low-medium | medium | high), `calculatedAt`,
-  and an explicit `insufficientData` state listing the missing parameters. Keep "Not available
-  yet" until then.
-
-<a id="gap-009"></a>
-### GAP-009 — Readmission (30 days) and ED return (72 h) flags
-
-- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Visit history card
-- **Current:** [`v1.3/emr/02-encounters.md`](v1.3/emr/02-encounters.md) lists a patient's encounters without
-  these flags. The PMR blueprint names them `readmission30d` and `edReturn72h`.
-- **What is needed:** Both flags for the patient's current visit, with the rule used to set each one.
-- **Constraint:** Frontend will not derive these from visit dates. The tags stay hidden until supplied.
-- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2** in the summary: `readmission30d` (an inpatient
-  admission within 30 days of a previous inpatient discharge, any branch of the tenant) and
-  `edReturn72h` (an emergency visit within 72 hours of a previous emergency visit that ended
-  without admission). The response states the previous encounter each flag is based on.
-
-<a id="gap-010"></a>
-### GAP-010 — Active diagnoses across all of a patient's visits
-
-- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Active diagnoses card
-- **Current:** [`v1.3/emr/06-diagnoses.md`](v1.3/emr/06-diagnoses.md) lists diagnoses for one encounter only.
-- **What is needed:** A patient-level list of diagnoses that can be filtered to active ones, including
-  the encounter each one was recorded in.
-- **Clinical safety constraint:** A long-term condition recorded at an earlier visit does not appear
-  today, so the card is labelled "this encounter" and must not be read as the full problem list.
-- **Backend answer (23 Dec 2026):** Planned: active diagnoses across visits in the **PMR sprint 2** summary, and
-  the full history (S10, GAP-020) in **PMR sprint 3**, each with its encounter.
-
-<a id="gap-011"></a>
-### GAP-011 — Display name for attending provider IDs
-
-- **Type:** `Clarification` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Record Banner and Current encounter card
-- **Current:** `attendingProvider` ([encounters](v1.3/emr/02-encounters.md)) and `attendingProviderId`
-  ([admissions](v1.3/emr/04-adt.md)) hold an ID such as `DR001`. The design shows a name ("Dr. Khalid").
-- **What is needed:** Confirm how to get the provider's name from the ID. If there is no way today, add
-  the display name (English and Arabic) to both responses.
-- **Constraint:** Frontend shows the ID as received until then.
-- **Backend answer (23 Dec 2026):** Backend decision: the attending provider becomes a reference to a user
-  (`core.users`, a user with a clinical role, as FHIR `Practitioner`). EMR encounter and
-  admission responses and the PMR keep the id and add `attendingDisplay { en, ar }`. Today's
-  free-text ids such as `DR001` that match no user keep the id as the display. Ships with **PMR
-  sprint 2**.
-
-<a id="gap-012"></a>
-### GAP-012 — How a day case (DC) is identified
-
-- **Type:** `Clarification` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Record Banner and Visit history card
-- **Current:** `patientClass` in [`v1.3/emr/02-encounters.md`](v1.3/emr/02-encounters.md) has no day-case
-  value. The PMR blueprint shows DC as its own class, taken from HL7 PV1-18 (Patient Type).
-- **What is needed:** Confirm which field and value mark a day case (for example `encounterType`), or
-  add one.
-- **Constraint:** Until confirmed, the DC count is hidden and a day case is counted under whatever
-  `patientClass` it was given.
-- **Backend answer (23 Dec 2026):** Backend decision: day case is HL7 PV1-18 Patient Type. Encounters and
-  registrations get an optional `patientType` (`DC` = day case); FHIR Encounter.class maps it
-  to v3 `SS` (short stay). The PMR shows class `DC` when `patientType = DC`, otherwise from
-  `patientClass` as now. Ships with **PMR sprint 2**; until then `DC` counts are 0.
-
-<a id="gap-013"></a>
-### GAP-013 — Permission that controls nationality visibility
-
-- **Type:** `Clarification` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Record Banner
-- **Current:** [`v1.3/emr/01-patients.md`](v1.3/emr/01-patients.md) returns `nationality` to every caller with
-  `PATIENT_MGMT_READ`. The PMR blueprint limits it to users with `PMR:VIEW_NATIONALITY` (Registration
-  and Admin), which is not a v1.3 permission. The role list is still an open decision (O6).
-- **What is needed:** Confirm who may see nationality, and the permission code that controls it.
-- **Privacy constraint:** The backend should omit the value for callers without that permission, because
-  hiding it only in the UI still sends it to the browser. Today everyone who can open the record sees it.
-- **Backend answer (23 Dec 2026):** Who may see nationality: **Registration (RECEPTIONIST) and Admin**, through
-  `PMR_VIEW_NATIONALITY` (in v1.4). The PMR board and banner already omit it for everyone
-  else. The EMR patient endpoints still return it to every reader: fixed in the next backend
-  hotfix (`nationality` is `null` without `PMR_VIEW_NATIONALITY`; writes unchanged).
 
 <a id="gap-014"></a>
 ### GAP-014 — Late entry documentation on closed encounters
@@ -207,37 +80,6 @@
   (ward → room → bed, with bed status), and `toBranchId` on transfer if allowed. **Waiting for
   Alaa** on whether a transfer may cross branches (business rule) and the ward/room/bed list
   per branch; keep free text until then.
-
-<a id="gap-017"></a>
-### GAP-017 — Critical result acknowledgement `actionTaken` note
-
-- **Type:** `Clarification` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Safety Card & S19 Acknowledge Dialog
-- **Current:** `POST /emr/results/{rid}/acknowledge` in [`v1.3/emr/08-results.md`](v1.3/emr/08-results.md)
-  takes no request body and stores only `acknowledgedAt` and `acknowledgedBy`. Blueprint §6.5 (S19)
-  also records `actionTaken` for JCI traceability.
-- **What is needed:** Confirm whether `actionTaken` will be added to the acknowledge request and
-  response, or whether body-less acknowledgement is the intended contract.
-- **Constraint:** Frontend will match the confirmed contract before adding the `actionTaken` field.
-- **Backend answer (23 Dec 2026):** Yes, `actionTaken` is part of the contract (JCI traceability). The column
-  exists since v1.4; the next backend hotfix accepts an optional body
-  `{ "actionTaken": "..." }` (≤ 500 characters) on `POST /emr/results/{rid}/acknowledge` and
-  returns `acknowledgedActionTaken`. A body-less call keeps working.
-
-<a id="gap-018"></a>
-### GAP-018 — Patient-level orders across encounters
-
-- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.3` · **Module / Screen:** PMR / S08 Orders
-- **Current:** [`v1.3/emr/07-orders.md`](v1.3/emr/07-orders.md) lists orders for one encounter at a time.
-  The PMR Orders tab is a patient-level history; the frontend currently requires selecting each
-  encounter to see its orders.
-- **What is needed:** A paged patient-level orders endpoint covering all encounters, with the
-  encounter reference on each order and server-side status/date filters. Preserve the existing
-  per-order-type permission filtering.
-- **Constraint:** The UI will not imply that one encounter's order list is the patient's complete
-  order history.
-- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2**: `GET /pmr/patients/{rid}/orders`, paged,
-  across encounters, each with its encounter, status and date filters, same LAB/RAD permission
-  filtering.
 
 <a id="gap-019"></a>
 ### GAP-019 — Patient-level vitals and date-range filtering
@@ -330,6 +172,179 @@
 ---
 
 ## Resolved
+
+### v1.5 (23 Dec 2026)
+
+| ID | Type | Module / Screen | Topic | Verified |
+|---|---|---|---|---|
+| [GAP-006](#gap-006) | New API | PMR / S05 | List results by patient or encounter | Released in v1.5 (not yet verified by frontend) |
+| [GAP-007](#gap-007) | New API | PMR / S05 | Filter critical results by patient | Released in v1.5 (not yet verified by frontend) |
+| [GAP-008](#gap-008) | New API | PMR / S05 | NEWS2 early warning score and band | Released in v1.5 (not yet verified by frontend) |
+| [GAP-009](#gap-009) | New API | PMR / S05 | Readmission (30 days) and ED return (72 h) flags | Released in v1.5 (not yet verified by frontend) |
+| [GAP-010](#gap-010) | New API | PMR / S05 | Active diagnoses across all of a patient's visits | Released in v1.5 (not yet verified by frontend) |
+| [GAP-011](#gap-011) | Clarification | PMR / S05 | Display name for attending provider IDs | Released in v1.5 (not yet verified by frontend) |
+| [GAP-012](#gap-012) | Clarification | PMR / S05 | How a day case (DC) is identified | Released in v1.5 (not yet verified by frontend) |
+| [GAP-013](#gap-013) | Clarification | PMR / S05 | Permission that controls nationality visibility | Released in v1.5 (not yet verified by frontend) |
+| [GAP-017](#gap-017) | Clarification | PMR / S05, S19 | Critical result acknowledgement `actionTaken` note | Released in v1.5 (not yet verified by frontend) |
+| [GAP-018](#gap-018) | New API | PMR / S08 Orders | Patient-level orders across encounters | Released in v1.5 (not yet verified by frontend) |
+
+<a id="gap-006"></a>
+#### GAP-006 — List results by patient or encounter
+
+- **Resolved in:** `v1.5` · **Type:** `New API` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Orders and results card
+- **Current:** [`v1.3/emr/08-results.md`](v1.3/emr/08-results.md) can read one result by `rid` and list
+  unacknowledged critical results. It cannot list a patient's or an encounter's results, and orders
+  do not return the `rid` of their result.
+- **What is needed:** A paged list of results with their observations for a patient or an encounter,
+  newest first, and a way to get the count of new abnormal results shown on the card.
+- **Constraint:** Return only the types the caller may read (`LABORATORY_READ`, `RADIOLOGY_READ`), as
+  the existing lists do. Until then the card shows "Recent results: Not available yet".
+- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2**: `GET /pmr/patients/{rid}/results` (lab and
+  radiology with observations, critical and abnormal first, newest first, only the types the
+  caller may read) and the "new results" count per user (`POST /pmr/patients/{rid}/results/seen`
+  clears it; the board already returns `newResults`).
+- **Released (23 Dec 2026):** `GET /pmr/patients/{patientRid}/results` ([05-record-tabs](v1.5/pmr/05-record-tabs.md)): across encounters (or `encounterRid=`), `category`, `abnormalOnly`, critical then abnormal then newest, per-user `unread`; `POST …/results/seen` clears it.
+
+<a id="gap-007"></a>
+#### GAP-007 — Filter critical results by patient
+
+- **Resolved in:** `v1.5` · **Type:** `New API` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Safety and alerts card
+- **Current:** `GET /emr/results/critical` in [`v1.3/emr/08-results.md`](v1.3/emr/08-results.md) accepts
+  only `page` and `size`, and returns unacknowledged critical results for the whole tenant.
+- **What is needed:** A patient filter (for example `patientRid`) on this endpoint, or an equivalent
+  patient-level list.
+- **Privacy and safety constraint:** To show one patient's critical results, the browser must download
+  other patients' results every 60 seconds and discard them. It reads at most 500 rows, so on a longer
+  list the page can only say that not all critical results could be checked.
+- **Backend answer (23 Dec 2026):** Agreed, it is a privacy issue. Fixed in the next backend hotfix: optional
+  `patientRid` on `GET /emr/results/critical` (only that patient's unacknowledged critical
+  results, same permissions). The PMR results tab (sprint 2) also lists them per patient.
+- **Released (23 Dec 2026):** `GET /emr/results/critical?patientRid=` ([08-results](v1.5/emr/08-results.md)): only that patient's unacknowledged critical results. The PMR Summary also lists them in `safety.criticalUnacknowledged`.
+
+<a id="gap-008"></a>
+#### GAP-008 — NEWS2 early warning score and band
+
+- **Resolved in:** `v1.5` · **Type:** `New API` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Latest vitals card
+- **Current:** [`v1.3/emr/05-vitals.md`](v1.3/emr/05-vitals.md) returns individual vital signs with flags,
+  but no early warning score.
+- **What is needed:** The NEWS2 score, its band (low, medium, high) and the time it applies to, with an
+  explicit state for when there are not enough readings to calculate it.
+- **Clinical safety constraint:** The PMR blueprint assigns this calculation to the backend. Frontend
+  will not calculate or estimate it, and shows "NEWS2: Not available yet".
+- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2** in the summary (`GET /pmr/patients/{rid}/summary`):
+  NEWS2 (Royal College of Physicians NEWS2, scale 1 for SpO2) computed by the backend from the
+  latest LOINC vitals, with `score`, `band` (low | low-medium | medium | high), `calculatedAt`,
+  and an explicit `insufficientData` state listing the missing parameters. Keep "Not available
+  yet" until then.
+- **Released (23 Dec 2026):** Summary `earlyWarning` ([05-record-tabs](v1.5/pmr/05-record-tabs.md)): NEWS2 (RCP 2017, SpO2 scale 1) with `score`, `band`, `calculatedAt`, per-parameter points; when a parameter is missing, `score`/`band` are null and `insufficientData` lists what is missing. Never estimated.
+
+<a id="gap-009"></a>
+#### GAP-009 — Readmission (30 days) and ED return (72 h) flags
+
+- **Resolved in:** `v1.5` · **Type:** `New API` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Visit history card
+- **Current:** [`v1.3/emr/02-encounters.md`](v1.3/emr/02-encounters.md) lists a patient's encounters without
+  these flags. The PMR blueprint names them `readmission30d` and `edReturn72h`.
+- **What is needed:** Both flags for the patient's current visit, with the rule used to set each one.
+- **Constraint:** Frontend will not derive these from visit dates. The tags stay hidden until supplied.
+- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2** in the summary: `readmission30d` (an inpatient
+  admission within 30 days of a previous inpatient discharge, any branch of the tenant) and
+  `edReturn72h` (an emergency visit within 72 hours of a previous emergency visit that ended
+  without admission). The response states the previous encounter each flag is based on.
+- **Released (23 Dec 2026):** Summary `visitHistory.readmission30d` / `edReturn72h` with `readmissionOf` / `edReturnOf` (the previous `encounterRid`), tenant-wide.
+
+<a id="gap-010"></a>
+#### GAP-010 — Active diagnoses across all of a patient's visits
+
+- **Resolved in:** `v1.5` · **Type:** `New API` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Summary, Active diagnoses card
+- **Current:** [`v1.3/emr/06-diagnoses.md`](v1.3/emr/06-diagnoses.md) lists diagnoses for one encounter only.
+- **What is needed:** A patient-level list of diagnoses that can be filtered to active ones, including
+  the encounter each one was recorded in.
+- **Clinical safety constraint:** A long-term condition recorded at an earlier visit does not appear
+  today, so the card is labelled "this encounter" and must not be read as the full problem list.
+- **Backend answer (23 Dec 2026):** Planned: active diagnoses across visits in the **PMR sprint 2** summary, and
+  the full history (S10, GAP-020) in **PMR sprint 3**, each with its encounter.
+- **Released (23 Dec 2026):** Summary `activeDiagnoses`: every ACTIVE diagnosis across encounters, newest first, each with `encounterRid`; `display` is `{ en, ar }`. The full history tab stays GAP-020 (PMR sprint 3).
+
+<a id="gap-011"></a>
+#### GAP-011 — Display name for attending provider IDs
+
+- **Resolved in:** `v1.5` · **Type:** `Clarification` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Record Banner and Current encounter card
+- **Current:** `attendingProvider` ([encounters](v1.3/emr/02-encounters.md)) and `attendingProviderId`
+  ([admissions](v1.3/emr/04-adt.md)) hold an ID such as `DR001`. The design shows a name ("Dr. Khalid").
+- **What is needed:** Confirm how to get the provider's name from the ID. If there is no way today, add
+  the display name (English and Arabic) to both responses.
+- **Constraint:** Frontend shows the ID as received until then.
+- **Backend answer (23 Dec 2026):** Backend decision: the attending provider becomes a reference to a user
+  (`core.users`, a user with a clinical role, as FHIR `Practitioner`). EMR encounter and
+  admission responses and the PMR keep the id and add `attendingDisplay { en, ar }`. Today's
+  free-text ids such as `DR001` that match no user keep the id as the display. Ships with **PMR
+  sprint 2**.
+- **Released (23 Dec 2026):** `attendingDisplay { en, ar }` on EMR encounter / ADT responses, the PMR board, banner, visits and summary; attendings are stored as the practitioner's user id, older free text is shown as is. Picker: `GET /pmr/practitioners` ([06-practitioners](v1.5/pmr/06-practitioners.md)).
+
+<a id="gap-012"></a>
+#### GAP-012 — How a day case (DC) is identified
+
+- **Resolved in:** `v1.5` · **Type:** `Clarification` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Record Banner and Visit history card
+- **Current:** `patientClass` in [`v1.3/emr/02-encounters.md`](v1.3/emr/02-encounters.md) has no day-case
+  value. The PMR blueprint shows DC as its own class, taken from HL7 PV1-18 (Patient Type).
+- **What is needed:** Confirm which field and value mark a day case (for example `encounterType`), or
+  add one.
+- **Constraint:** Until confirmed, the DC count is hidden and a day case is counted under whatever
+  `patientClass` it was given.
+- **Backend answer (23 Dec 2026):** Backend decision: day case is HL7 PV1-18 Patient Type. Encounters and
+  registrations get an optional `patientType` (`DC` = day case); FHIR Encounter.class maps it
+  to v3 `SS` (short stay). The PMR shows class `DC` when `patientType = DC`, otherwise from
+  `patientClass` as now. Ships with **PMR sprint 2**; until then `DC` counts are 0.
+- **Released (23 Dec 2026):** `patientType` (`DC` = day case, HL7 PV1-18) on `POST /emr/encounters`, `/emr/adt/register`, `/emr/adt/admit` and their responses; the PMR shows class `DC` (board counts, plates, visits); FHIR Encounter.class `SS`.
+
+<a id="gap-013"></a>
+#### GAP-013 — Permission that controls nationality visibility
+
+- **Resolved in:** `v1.5` · **Type:** `Clarification` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Record Banner
+- **Current:** [`v1.3/emr/01-patients.md`](v1.3/emr/01-patients.md) returns `nationality` to every caller with
+  `PATIENT_MGMT_READ`. The PMR blueprint limits it to users with `PMR:VIEW_NATIONALITY` (Registration
+  and Admin), which is not a v1.3 permission. The role list is still an open decision (O6).
+- **What is needed:** Confirm who may see nationality, and the permission code that controls it.
+- **Privacy constraint:** The backend should omit the value for callers without that permission, because
+  hiding it only in the UI still sends it to the browser. Today everyone who can open the record sees it.
+- **Backend answer (23 Dec 2026):** Who may see nationality: **Registration (RECEPTIONIST) and Admin**, through
+  `PMR_VIEW_NATIONALITY` (in v1.4). The PMR board and banner already omit it for everyone
+  else. The EMR patient endpoints still return it to every reader: fixed in the next backend
+  hotfix (`nationality` is `null` without `PMR_VIEW_NATIONALITY`; writes unchanged).
+- **Released (23 Dec 2026):** EMR patient responses and the patient change log return `nationality: null` unless the caller has `PMR_VIEW_NATIONALITY` (RECEPTIONIST, TENANT_ADMIN) or is a platform admin — the same rule as the PMR board and banner. **Behaviour change** for other roles.
+
+<a id="gap-017"></a>
+#### GAP-017 — Critical result acknowledgement `actionTaken` note
+
+- **Resolved in:** `v1.5` · **Type:** `Clarification` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S05 Safety Card & S19 Acknowledge Dialog
+- **Current:** `POST /emr/results/{rid}/acknowledge` in [`v1.3/emr/08-results.md`](v1.3/emr/08-results.md)
+  takes no request body and stores only `acknowledgedAt` and `acknowledgedBy`. Blueprint §6.5 (S19)
+  also records `actionTaken` for JCI traceability.
+- **What is needed:** Confirm whether `actionTaken` will be added to the acknowledge request and
+  response, or whether body-less acknowledgement is the intended contract.
+- **Constraint:** Frontend will match the confirmed contract before adding the `actionTaken` field.
+- **Backend answer (23 Dec 2026):** Yes, `actionTaken` is part of the contract (JCI traceability). The column
+  exists since v1.4; the next backend hotfix accepts an optional body
+  `{ "actionTaken": "..." }` (≤ 500 characters) on `POST /emr/results/{rid}/acknowledge` and
+  returns `acknowledgedActionTaken`. A body-less call keeps working.
+- **Released (23 Dec 2026):** `POST /emr/results/{rid}/acknowledge` takes an optional `{ "actionTaken" }` (≤ 500 characters, 422 if longer); every result response returns `acknowledgedActionTaken`. A call without a body still works.
+
+<a id="gap-018"></a>
+#### GAP-018 — Patient-level orders across encounters
+
+- **Resolved in:** `v1.5` · **Type:** `New API` · **Status:** `Resolved` · **Found in:** `v1.3` · **Module / Screen:** PMR / S08 Orders
+- **Current:** [`v1.3/emr/07-orders.md`](v1.3/emr/07-orders.md) lists orders for one encounter at a time.
+  The PMR Orders tab is a patient-level history; the frontend currently requires selecting each
+  encounter to see its orders.
+- **What is needed:** A paged patient-level orders endpoint covering all encounters, with the
+  encounter reference on each order and server-side status/date filters. Preserve the existing
+  per-order-type permission filtering.
+- **Constraint:** The UI will not imply that one encounter's order list is the patient's complete
+  order history.
+- **Backend answer (23 Dec 2026):** Planned for **PMR sprint 2**: `GET /pmr/patients/{rid}/orders`, paged,
+  across encounters, each with its encounter, status and date filters, same LAB/RAD permission
+  filtering.
+- **Released (23 Dec 2026):** `GET /pmr/patients/{patientRid}/orders` ([05-record-tabs](v1.5/pmr/05-record-tabs.md)): across encounters, `status`, `from`, `to`, `encounterRid`, paged, newest first, LAB/RAD by permission.
 
 ### v1.4 (22 Dec 2026)
 

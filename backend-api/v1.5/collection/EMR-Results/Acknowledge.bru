@@ -1,0 +1,21 @@
+meta {
+  name: Acknowledge
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/emr/results/{{resultRid}}/acknowledge
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "actionTaken": "Called the ward doctor; potassium repeated"
+  }
+}
+
+docs {
+  Optional body { actionTaken } (max 500 characters). LAB: LABORATORY_READ + LABORATORY_APPROVE; RAD: RADIOLOGY_READ + RADIOLOGY_UPDATE. The result leaves the critical list.
+}

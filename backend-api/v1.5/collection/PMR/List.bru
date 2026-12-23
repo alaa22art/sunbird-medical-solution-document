@@ -1,0 +1,26 @@
+meta {
+  name: List
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/pmr/list?folder=MY&groupBy=ward&sort=location&encounterState=ACTIVE&page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  folder: MY
+  groupBy: ward
+  sort: location
+  encounterState: ACTIVE
+  page: 0
+  size: 50
+}
+
+docs {
+  Rows of a folder (a key from Folders, e.g. WARD:MED) in groups. groupBy ward | class |
+  attending | none; sort location | name | los | admitTime. Paging counts rows; a group's
+  count is over every page. Also q and branchId as on the board. Needs PMR_READ.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Board
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/pmr/board?encounterState=ACTIVE&page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  encounterState: ACTIVE
+  page: 0
+  size: 50
+  ~patientClass: IP
+  ~q: rashidi
+  ~branchId: {{branchId}}
+}
+
+script:post-response {
+  const card = res.body?.data?.content?.[0];
+  if (card) {
+    bru.setVar("pmrPatientRid", card.patientRid);
+    bru.setVar("pmrEncounterRid", card.encounterRid);
+  }
+}
+
+docs {
+  Plate cards of open encounters and encounters closed in the last 24 h.
+  Filters: `patientClass` (IP, OP, ED, DC, PA), `encounterState` (ACTIVE = open + recently
+  closed, OPEN, CLOSED), `q` (MRN, visit number, national id, English or Arabic name),
+  `branchId`. `counts.byClass` ignores the class filter; `counts.byEncounterState` ignores the
+  state filter, so the tabs always show their own numbers. The board lags changes by up to ~5 s.
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Practitioners
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/pmr/practitioners?q=&page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  q: 
+  page: 0
+  size: 50
+}
+
+docs {
+  Attending picker (decision 14): active users of the tenant with the DOCTOR or NURSE role,
+  by family name. `q` matches names (en/ar), username or employee id. Store `userId` as the
+  attending; responses then show `attendingDisplay { en, ar }`. Needs PMR_READ.
+}

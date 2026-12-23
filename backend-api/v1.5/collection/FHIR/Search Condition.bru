@@ -1,0 +1,11 @@
+meta {
+  name: Search Condition
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/fhir/Condition?patient=Patient/{{demoPatientFhirId}}
+  body: none
+  auth: none
+}

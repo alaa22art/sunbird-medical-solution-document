@@ -1,0 +1,26 @@
+meta {
+  name: Admit pre-admitted encounter
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/admit
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{preEncounterRid}},
+    "wardCode": "WARD-C"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("admitRid", res.body.data.rid); bru.setVar("admitVersion", res.body.data.version); }
+}
+
+docs {
+  The pre-admission becomes ADMITTED.
+}

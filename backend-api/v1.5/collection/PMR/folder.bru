@@ -1,0 +1,13 @@
+meta {
+  name: PMR
+  seq: 12
+}
+
+docs {
+  # Patient Medical Record (PMR) — sprint 1, read only
+
+  Needs `PMR_READ`. Run **Auth / Login** first; the cookies carry the session.
+  `X-Branch-Id` (collection header) narrows the board to one branch.
+  Board → Banner: the **Board** request stores the first card's `patientRid` and
+  `encounterRid` in `pmrPatientRid` / `pmrEncounterRid`.
+}
