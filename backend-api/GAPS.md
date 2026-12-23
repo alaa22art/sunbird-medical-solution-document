@@ -18,7 +18,7 @@
 
 ---
 
-## Open (answered 23 Dec 2026; current release: v1.5)
+## Open (current release: v1.5)
 
 | ID | Type | Module / Screen | Topic | Status |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@
 | [GAP-022](#gap-022) | New API | PMR / S12 Allergies & Medications | Patient medication list | Answered — PMR sprint 3 |
 | [GAP-023](#gap-023) | New API | PMR / S13 Coverage | Patient coverage and pre-authorisations | Answered — deferred (NPHIES phase) |
 | [GAP-024](#gap-024) | New API | PMR / S14 Audit | Patient-scoped clinical audit history | Answered — PMR sprint 4 |
+| [GAP-025](#gap-025) | Clarification | PMR / S05, S09–S12 | Deployed Swagger and versioned docs differ | Open |
 
 <a id="gap-014"></a>
 ### GAP-014 — Late entry documentation on closed encounters
@@ -169,24 +170,46 @@
   patient-scoped (record views, which v1.4 already records as VIEW_RECORD, and clinical
   changes), actor, event, time, affected record; admin only. No export in the first version.
 
+<a id="gap-025"></a>
+### GAP-025 — Deployed PMR Swagger and versioned docs differ
+
+- **Type:** `Clarification` · **Status:** `Open` · **Found in:** `v1.5` · **Module / Screen:** PMR / S05, S09–S12
+- **Current:** [Render's PMR Swagger](https://sunbird-core-backend.onrender.com/api-docs/pmr) documents
+  patient vitals, diagnosis and appointment history, medication reads and writes, dedicated allergy
+  reads and writes, identity verification, and manual flag operations. These operations are not
+  listed in the checked-in v1.5 contract or [changelog](CHANGELOG.md). This includes the APIs in
+  [GAP-019](#gap-019) through [GAP-022](#gap-022) and follow-ups to
+  [GAP-002](#gap-002) through [GAP-004](#gap-004).
+- **What is needed:** Confirm the release version for these operations, publish the matching
+  versioned contracts and changelog, and reconcile the affected gap entries with the release.
+- **Scope:** This is a documentation discrepancy, not a request for new endpoints or a claim
+  that the frontend has verified every operation against live data.
+
 ---
 
 ## Resolved
+
+**Frontend verification (23 Dec 2026):** Read-only Render checks used a platform-admin account and
+an explicitly selected test tenant. Summary and critical-result responses were sampled across ten
+matching test records; the frontend and API were inspected in detail for two records. No clinical
+writes were submitted. The focused frontend suite passed 67 tests, including mocked cases; these
+tests do not establish live behavior. The entries below distinguish observed cases from remaining
+verification.
 
 ### v1.5 (23 Dec 2026)
 
 | ID | Type | Module / Screen | Topic | Verified |
 |---|---|---|---|---|
-| [GAP-006](#gap-006) | New API | PMR / S05 | List results by patient or encounter | Released in v1.5 (not yet verified by frontend) |
-| [GAP-007](#gap-007) | New API | PMR / S05 | Filter critical results by patient | Released in v1.5 (not yet verified by frontend) |
-| [GAP-008](#gap-008) | New API | PMR / S05 | NEWS2 early warning score and band | Released in v1.5 (not yet verified by frontend) |
-| [GAP-009](#gap-009) | New API | PMR / S05 | Readmission (30 days) and ED return (72 h) flags | Released in v1.5 (not yet verified by frontend) |
-| [GAP-010](#gap-010) | New API | PMR / S05 | Active diagnoses across all of a patient's visits | Released in v1.5 (not yet verified by frontend) |
-| [GAP-011](#gap-011) | Clarification | PMR / S05 | Display name for attending provider IDs | Released in v1.5 (not yet verified by frontend) |
-| [GAP-012](#gap-012) | Clarification | PMR / S05 | How a day case (DC) is identified | Released in v1.5 (not yet verified by frontend) |
-| [GAP-013](#gap-013) | Clarification | PMR / S05 | Permission that controls nationality visibility | Released in v1.5 (not yet verified by frontend) |
-| [GAP-017](#gap-017) | Clarification | PMR / S05, S19 | Critical result acknowledgement `actionTaken` note | Released in v1.5 (not yet verified by frontend) |
-| [GAP-018](#gap-018) | New API | PMR / S08 Orders | Patient-level orders across encounters | Released in v1.5 (not yet verified by frontend) |
+| [GAP-006](#gap-006) | New API | PMR / S05 | List results by patient or encounter | Partial: live results matched the UI for one visit; multi-visit and mark-seen behavior not verified live |
+| [GAP-007](#gap-007) | New API | PMR / S05 | Filter critical results by patient | Partial: live scoped requests returned no critical results; nonempty results and isolation covered by mocks only |
+| [GAP-008](#gap-008) | New API | PMR / S05 | NEWS2 early warning score and band | Partial: insufficient-data state verified live; scored case covered by mocks only |
+| [GAP-009](#gap-009) | New API | PMR / S05 | Readmission (30 days) and ED return (72 h) flags | Partial: negative flags verified live; positive cases covered by mocks only |
+| [GAP-010](#gap-010) | New API | PMR / S05 | Active diagnoses across all of a patient's visits | Partial: diagnoses displayed live for one visit; cross-visit case covered by mocks only |
+| [GAP-011](#gap-011) | Clarification | PMR / S05 | Display name for attending provider IDs | Partial: legacy free-text attending displayed live; practitioner-name resolution covered by mocks only |
+| [GAP-012](#gap-012) | Clarification | PMR / S05 | How a day case (DC) is identified | Partial: DC filter returned successfully but no live day cases; DC rendering covered by mocks only |
+| [GAP-013](#gap-013) | Clarification | PMR / S05 | Permission that controls nationality visibility | Not verified live: no restricted-role session was available to check API redaction |
+| [GAP-017](#gap-017) | Clarification | PMR / S05, S19 | Critical result acknowledgement `actionTaken` note | Mocked request and UI tests only; live acknowledgement and note persistence not verified |
+| [GAP-018](#gap-018) | New API | PMR / S08 Orders | Patient-level orders across encounters | Partial: live orders matched the UI for one visit; multi-visit behavior covered by mocks only |
 
 <a id="gap-006"></a>
 #### GAP-006 — List results by patient or encounter
@@ -350,10 +373,10 @@
 
 | ID | Type | Module / Screen | Topic | Verified |
 |---|---|---|---|---|
-| [GAP-001](#gap-001) | Clarification | PMR / S05 | Branch plate code (`facilityCode` vs `branchPlateCode`) | Released in v1.4 (not yet verified by frontend) |
-| [GAP-002](#gap-002) | New API | PMR / S05 | Patient allergies and allergy status | Released in v1.4 (not yet verified by frontend) |
-| [GAP-003](#gap-003) | New API | PMR / S05 | Patient ID verification state | Released in v1.4 (not yet verified by frontend) |
-| [GAP-004](#gap-004) | New API | PMR / S05 | Deceased status and non-VIP clinical alerts | Released in v1.4 (not yet verified by frontend) |
+| [GAP-001](#gap-001) | Clarification | PMR / S05 | Branch plate code (`facilityCode` vs `branchPlateCode`) | Live banner displayed the returned branch plate code |
+| [GAP-002](#gap-002) | New API | PMR / S05 | Patient allergies and allergy status | Partial: NKA and NR observed live; NKDA and active allergy states not verified live |
+| [GAP-003](#gap-003) | New API | PMR / S05 | Patient ID verification state | Partial: unverified status displayed live; verified state covered by mocks only |
+| [GAP-004](#gap-004) | New API | PMR / S05 | Deceased status and non-VIP clinical alerts | Partial: non-deceased status observed live; deceased and non-VIP alert states not verified live |
 
 <a id="gap-001"></a>
 #### GAP-001 — Branch plate code (`facilityCode` vs `branchPlateCode`)
@@ -390,8 +413,11 @@
   (FHIR AllergyIntolerance: `substance` coded in SNOMED CT, `type`, `category`, `criticality`,
   `clinicalStatus`, `verificationStatus`, `reaction`, `reactionSeverity`) and `allergyStatus`:
   `ALG_HIGH`, `ALG`, `NKA` (an explicit NKA/NKDA assertion, SNOMED 716186003 / 409137002, and
-  no active allergy) or `NR` (nothing recorded). **NR is never NKA.** Recording allergies and
-  the S12 allergies tab come with PMR sprint 3 (`GET/POST /pmr/patients/{rid}/allergies`).
+  no active allergy) or `NR` (nothing recorded). **NR is never NKA.** The deployed PMR Swagger
+  now documents S12 allergy history (`GET /pmr/patients/{rid}/allergies`), recording
+  (`POST /pmr/patients/{rid}/allergies`) and status updates (`PATCH /pmr/allergies/{allergyRid}`);
+  the frontend uses these operations. The checked-in v1.5 Markdown/changelog has not yet been
+  updated to include them.
 
 <a id="gap-003"></a>
 #### GAP-003 — Patient ID verification state
