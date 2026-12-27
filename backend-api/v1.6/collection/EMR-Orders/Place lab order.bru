@@ -1,0 +1,37 @@
+meta {
+  name: Place lab order
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/emr/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{labEncounterRid}},
+    "placerOrderNumber": "{{orderNumber}}",
+    "orderType": "LAB",
+    "serviceCode": "24323-8",
+    "serviceName": "Comprehensive metabolic panel",
+    "priority": "S",
+    "orderingProviderId": "DR001",
+    "specimenType": "BLD",
+    "clinicalInfo": "Weakness, on ACE inhibitor"
+  }
+}
+
+script:pre-request {
+  bru.setVar("orderNumber", "ORD-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("orderRid", res.body.data.rid); }
+}
+
+docs {
+  LAB needs LABORATORY_CREATE; RAD needs RADIOLOGY_CREATE. Starts ORDERED.
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Update allergy status
+  type: http
+  seq: 23
+}
+
+patch {
+  url: {{baseUrl}}/pmr/allergies/{{pmrAllergyRid}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "version": {{pmrAllergyVersion}},
+    "clinicalStatus": "resolved"
+  }
+}
+
+docs {
+  clinicalStatus active | inactive | resolved and / or verificationStatus (… | entered-in-error:
+  final, clears clinicalStatus). Stale version → 409 VERSION_CONFLICT; change after entered-in-
+  error → 409 INVALID_STATUS_TRANSITION. Returns { rid, version }. `ALLERGY_CREATE`.
+}

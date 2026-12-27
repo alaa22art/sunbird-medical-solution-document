@@ -1,0 +1,20 @@
+meta {
+  name: Medications tab
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/medications
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.data.length) { bru.setVar("pmrMedicationRid", res.body.data[0].medicationRid); bru.setVar("pmrMedicationVersion", res.body.data[0].version); }
+}
+
+docs {
+  FHIR MedicationStatement, active first. `?status=` filters (entered-in-error only when asked).
+  [] = no medications recorded (never "no medications"). `MEDICATION_READ`.
+}

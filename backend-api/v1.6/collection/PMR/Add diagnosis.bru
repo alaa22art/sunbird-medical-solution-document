@@ -1,0 +1,28 @@
+meta {
+  name: Add diagnosis
+  type: http
+  seq: 34
+}
+
+post {
+  url: {{baseUrl}}/pmr/encounters/{{pmrEncounterRid}}/diagnoses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{pmrPatientRid}},
+    "code": "J18.9",
+    "display": {
+      "en": "Pneumonia, unspecified organism",
+      "ar": "التهاب رئوي، كائن حي غير محدد"
+    },
+    "primary": false
+  }
+}
+
+docs {
+  ADD_DIAGNOSIS. ICD-10 code, display.en required. primary true while another active PRIMARY
+  exists → 409 CONFLICT. 201 { rid }. `DIAGNOSIS_CREATE`.
+}

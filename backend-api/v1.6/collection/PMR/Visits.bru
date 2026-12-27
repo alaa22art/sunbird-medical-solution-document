@@ -1,0 +1,23 @@
+meta {
+  name: Visits
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/visits?page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 50
+  ~patientClass: IP
+  ~from: 2026-01-01
+}
+
+docs {
+  Visits tab: every encounter of the patient, newest first (cancelled ones left out). Filters
+  `patientClass` (IP, OP, ED, DC, PA) and `from` (start date, UTC). Needs PMR_READ.
+}

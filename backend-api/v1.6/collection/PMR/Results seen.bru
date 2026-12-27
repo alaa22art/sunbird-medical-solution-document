@@ -1,0 +1,16 @@
+meta {
+  name: Results seen
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/results/seen
+  body: none
+  auth: none
+}
+
+docs {
+  Marks the patient's results (of the types the caller may read) as reviewed by the caller:
+  `unread`, summary `newAbnormal` and board `newResults` clear for this user only. 204, no body.
+}

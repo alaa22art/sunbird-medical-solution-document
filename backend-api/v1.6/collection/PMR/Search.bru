@@ -1,0 +1,21 @@
+meta {
+  name: Search
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/pmr/search?q=ahmed
+  body: none
+  auth: none
+}
+
+params:query {
+  q: ahmed
+}
+
+docs {
+  Quick find by MRN, name (en or ar) or national id; q at least 3 characters; at most 20 rows.
+  Patients without an encounter on the board have encounterRid, patientClass and
+  encounterState null. Needs PMR_READ.
+}

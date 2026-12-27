@@ -1,0 +1,11 @@
+meta {
+  name: Patient history
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/fhir/Patient/{{demoPatientFhirId}}/_history
+  body: none
+  auth: none
+}

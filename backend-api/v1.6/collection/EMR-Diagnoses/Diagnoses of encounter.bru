@@ -1,0 +1,11 @@
+meta {
+  name: Diagnoses of encounter
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/emr/encounters/{{opdEncounterRid}}/diagnoses?page=0&size=20
+  body: none
+  auth: none
+}

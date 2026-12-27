@@ -1,0 +1,32 @@
+meta {
+  name: New order
+  type: http
+  seq: 32
+}
+
+post {
+  url: {{baseUrl}}/pmr/encounters/{{pmrEncounterRid}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{pmrPatientRid}},
+    "category": "lab",
+    "code": "58410-2",
+    "name": "Complete blood count",
+    "priority": "urgent",
+    "note": "Fever since last night"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("pmrOrderRid", res.body.data.rid); }
+}
+
+docs {
+  NEW_ORDER. category lab needs LABORATORY_CREATE, rad RADIOLOGY_CREATE (403 otherwise).
+  priority routine | urgent | stat. The order number is generated. 201 { rid }. Closed encounter
+  409 ENCOUNTER_CLOSED, deceased 409 PATIENT_DECEASED, patientRid of another patient 422.
+}

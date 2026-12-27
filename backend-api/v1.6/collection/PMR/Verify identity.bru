@@ -1,0 +1,23 @@
+meta {
+  name: Verify identity
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/identity-verification
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "method": "NI",
+    "version": {{pmrPatientVersion}}
+  }
+}
+
+docs {
+  method: HL7 v2 table 0203 type of an identifier the patient has (NI, PRC, PPN, MB), else 422.
+  Banner identityVerified → true. Returns { rid, version }. `PATIENT_MGMT_UPDATE`.
+}

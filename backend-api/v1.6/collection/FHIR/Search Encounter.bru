@@ -1,0 +1,11 @@
+meta {
+  name: Search Encounter
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/fhir/Encounter?patient=Patient/{{demoPatientFhirId}}
+  body: none
+  auth: none
+}

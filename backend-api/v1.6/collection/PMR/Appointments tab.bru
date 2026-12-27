@@ -1,0 +1,23 @@
+meta {
+  name: Appointments tab
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/appointments?when=upcoming&page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  when: upcoming
+  page: 0
+  size: 50
+}
+
+docs {
+  Patient appointments filtered by the server (GAP-021). `when` upcoming (start ≥ now, soonest
+  first) | past | all (newest first); `from` / `to` dates; `status` booked | arrived | fulfilled
+  | cancelled | noshow (FHIR Appointment.status). `APPOINTMENT_MGMT_READ`.
+}

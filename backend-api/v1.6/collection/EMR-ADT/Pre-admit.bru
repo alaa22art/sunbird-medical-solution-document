@@ -1,0 +1,34 @@
+meta {
+  name: Pre-admit
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/preadmit
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{adtPatientRid}},
+    "visitNumber": "{{preVisit}}",
+    "plannedAdmitDate": "2026-12-20",
+    "plannedWard": "WARD-C",
+    "plannedProcedure": "Knee replacement",
+    "attendingProviderId": "DR003"
+  }
+}
+
+script:pre-request {
+  bru.setVar("preVisit", "VIS-PRE-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("preEncounterRid", res.body.data.encounterRid); }
+}
+
+docs {
+  A05 (addition to the API document). PLANNED encounter, pre-admission PENDING.
+}

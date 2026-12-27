@@ -1,0 +1,26 @@
+meta {
+  name: Discharge
+  type: http
+  seq: 37
+}
+
+post {
+  url: {{baseUrl}}/pmr/encounters/{{pmrEncounterRid}}/discharge
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{pmrPatientRid}},
+    "disposition": "home",
+    "at": "{{$isoTimestamp}}",
+    "note": "Oral antibiotics for 7 days"
+  }
+}
+
+docs {
+  DISCHARGE (ADT A03). disposition home | transfer-out | against-advice | expired | other
+  (other needs note, 422). expired records the patient as deceased. Closes the encounter: the
+  banner then offers only LATE_ENTRY. 201 { rid }. `ADT_MGMT_UPDATE`.
+}

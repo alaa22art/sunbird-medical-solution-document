@@ -1,0 +1,23 @@
+meta {
+  name: Record vital (critical SpO2)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emr/vitals
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{opdEncounterRid}},
+    "observationCode": "59408-5",
+    "valueNumeric": 86
+  }
+}
+
+docs {
+  Run EMR ADT / Register outpatient visit first. Expect abnormalFlag LL, isCritical true; name and unit default from the LOINC code.
+}

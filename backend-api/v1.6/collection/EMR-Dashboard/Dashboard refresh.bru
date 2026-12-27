@@ -1,0 +1,17 @@
+meta {
+  name: Dashboard refresh
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/emr/dashboard/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "branchId": "{{branchId}}"
+  }
+}

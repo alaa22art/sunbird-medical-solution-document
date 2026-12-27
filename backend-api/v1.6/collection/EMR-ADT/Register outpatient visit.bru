@@ -1,0 +1,35 @@
+meta {
+  name: Register outpatient visit
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{adtPatientRid}},
+    "visitNumber": "{{opdVisit}}",
+    "patientClass": "O",
+    "clinicCode": "CLINIC-OPD-01",
+    "visitReason": "Follow-up diabetes",
+    "attendingProviderId": "DR002",
+    "arrivalMode": "WALK_IN"
+  }
+}
+
+script:pre-request {
+  bru.setVar("opdVisit", "VIS-OPD-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("opdEncounterRid", res.body.data.encounterRid); }
+}
+
+docs {
+  A04. The Vitals and Diagnoses folders use this encounter (it stays open).
+}

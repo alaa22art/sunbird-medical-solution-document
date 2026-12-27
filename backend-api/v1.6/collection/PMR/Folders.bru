@@ -1,0 +1,17 @@
+meta {
+  name: Folders
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/pmr/folders
+  body: none
+  auth: none
+}
+
+docs {
+  Folder pane of the list view: MY, one WARD:<code> per ward with patients, PREADMIT,
+  CLOSED_24H, NEW_RESULTS (highlight when count > 0). Add ?branchId= or the X-Branch-Id header
+  for one branch. Poll every 60 s. Needs PMR_READ.
+}

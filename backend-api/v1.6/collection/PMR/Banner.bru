@@ -1,0 +1,25 @@
+meta {
+  name: Banner
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/banner?encounterRid={{pmrEncounterRid}}
+  body: none
+  auth: none
+}
+
+params:query {
+  encounterRid: {{pmrEncounterRid}}
+}
+
+script:post-response {
+  if (res.status === 200) { bru.setVar("pmrPatientVersion", res.body.data.version); }
+}
+
+docs {
+  Patient banner for one encounter (without `encounterRid`: the latest open one, else the
+  latest). `availableActions` lists the buttons to enable. Another tenant's patient, or an
+  encounter of another patient → 404. Opening a banner writes a VIEW_RECORD audit event.
+}

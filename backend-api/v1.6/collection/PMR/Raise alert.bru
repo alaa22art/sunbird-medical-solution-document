@@ -1,0 +1,30 @@
+meta {
+  name: Raise alert
+  type: http
+  seq: 30
+}
+
+post {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/flags
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "F",
+    "detail": {
+      "en": "High fall risk",
+      "ar": "خطر سقوط مرتفع"
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("pmrFlagRid", res.body.data.rid); bru.setVar("pmrFlagVersion", 0); }
+}
+
+docs {
+  code V | I | F | D (N → 422, system only); the server sets category and SNOMED code. Same
+  letter already active → 409 CONFLICT. V marks the patient VIP. `PATIENT_MGMT_UPDATE`.
+}

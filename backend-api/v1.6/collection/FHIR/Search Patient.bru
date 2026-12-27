@@ -1,0 +1,11 @@
+meta {
+  name: Search Patient
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/fhir/Patient?identifier={{demoMrn}}
+  body: none
+  auth: none
+}

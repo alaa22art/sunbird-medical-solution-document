@@ -7,7 +7,8 @@ the backend exposes, with its permission, request, response, examples and errors
 
 | Version | Released | Contents | Status |
 |---|---|---|---|
-| [**v1.5**](v1.5/README.md) | 23 Dec 2026 | v1.4 + PMR list view, record tabs (summary, visits, results, orders), practitioners, preferences (10); day case, attending names, critical results by patient, `actionTaken` — 136 endpoints | **Current** — running on Render |
+| [**v1.6**](v1.6/README.md) | 27 Dec 2026 | v1.5 + PMR vitals, diagnoses and appointments tabs, allergies, medications, patient details, ID verification, alerts, and the six action-bar writes (20) — 156 endpoints | **Current** — running on Render |
+| [v1.5](v1.5/README.md) | 23 Dec 2026 | v1.4 + PMR list view, record tabs (summary, visits, results, orders), practitioners, preferences (10); day case, attending names, critical results by patient, `actionTaken` — 136 endpoints | Superseded by v1.6 (additive changes only) |
 | [v1.4](v1.4/README.md) | 22 Dec 2026 | v1.3 + PMR context, board, banner (3); branch `plateCode`; patient `isDeceased` — 126 endpoints | Superseded by v1.5 (EMR `nationality` now needs `PMR_VIEW_NATIONALITY`) |
 | [v1.3](v1.3/README.md) | 13 Dec 2026 | v1.2 + EMR orders, results, appointments (11) + FHIR reads for orders, results, observations, appointments, conditions (10) — 123 endpoints | Superseded by v1.4 (additive changes only) |
 | [v1.2](v1.2/README.md) | 13 Dec 2026 | v1.1 + EMR ADT, vitals, diagnoses and patient by id (13) — 102 endpoints | Superseded by v1.3 (only `POST /fhir/Bundle` changed: it now applies Bundles) |
@@ -21,7 +22,7 @@ What changed between versions: [CHANGELOG.md](CHANGELOG.md).
 - Each `vX.Y/` folder is a full snapshot of the API at that release. Read the current one; older
   folders stay as a record and are not edited.
 - A new folder is added when a backend release changes what the frontend can call (for example
-  the next release will be `v1.6`). Every change is also listed in [CHANGELOG.md](CHANGELOG.md),
+  the next release will be `v1.7`). Every change is also listed in [CHANGELOG.md](CHANGELOG.md),
   and breaking changes are marked **BREAKING**.
 - All versions share the base path `/api/v1`. A doc version is not a URL version: the server
   always runs the latest release.

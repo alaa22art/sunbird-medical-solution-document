@@ -1,0 +1,31 @@
+meta {
+  name: Create encounter
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emr/encounters
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "mrn": "{{demoMrn}}",
+    "visitNumber": "{{visitNumber}}",
+    "patientClass": "O",
+    "encounterType": "ROUTINE",
+    "encounterStatus": "PLANNED",
+    "attendingProvider": "DR001",
+    "primaryDiagnosis": "J18.9"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("encounterRid", res.body.data.rid); bru.setVar("encounterVersion", res.body.data.version); bru.setVar("encounterFhirId", res.body.data.fhirId); }
+}
+
+docs {
+  Branch comes from X-Branch-Id (collection header). Change visitNumber for another one.
+}

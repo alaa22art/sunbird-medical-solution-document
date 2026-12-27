@@ -1,0 +1,25 @@
+meta {
+  name: Same order number (409 ORDER_NUMBER_EXISTS)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/emr/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{labEncounterRid}},
+    "placerOrderNumber": "{{orderNumber}}",
+    "orderType": "LAB",
+    "serviceCode": "58410-2",
+    "serviceName": "CBC"
+  }
+}
+
+docs {
+  placerOrderNumber is unique per tenant.
+}

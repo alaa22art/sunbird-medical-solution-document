@@ -1,0 +1,20 @@
+meta {
+  name: Allergies tab
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/allergies
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.data.items.length) { bru.setVar("pmrAllergyRid", res.body.data.items[0].rid); bru.setVar("pmrAllergyVersion", res.body.data.items[0].version); }
+}
+
+docs {
+  status (ALG_HIGH | ALG | NKA | NR: never show NR as NKA), items (entered-in-error left out)
+  with `version`, and the active NKA / NKDA `assertion` (null when none). `ALLERGY_READ`.
+}
