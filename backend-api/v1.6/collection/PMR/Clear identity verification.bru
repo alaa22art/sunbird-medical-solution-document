@@ -1,0 +1,22 @@
+meta {
+  name: Clear identity verification
+  type: http
+  seq: 29
+}
+
+delete {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/identity-verification
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "version": {{pmrPatientVersion}}
+  }
+}
+
+docs {
+  200 rid and version (not 204). Not verified → 409 INVALID_STATUS_TRANSITION.
+  `PATIENT_MGMT_UPDATE`.
+}

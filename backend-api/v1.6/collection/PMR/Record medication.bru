@@ -1,0 +1,46 @@
+meta {
+  name: Record medication
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/medications
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "drug": {
+      "system": "http://www.whocc.no/atc",
+      "code": "J01CA04",
+      "display": {
+        "en": "Amoxicillin 500 mg capsule",
+        "ar": "أموكسيسيلين ٥٠٠ ملغ كبسولة"
+      }
+    },
+    "doseQuantity": {
+      "value": 500,
+      "unit": "mg"
+    },
+    "routeCode": {
+      "system": "http://snomed.info/sct",
+      "code": "26643006",
+      "display": {
+        "en": "Oral",
+        "ar": "عن طريق الفم"
+      }
+    },
+    "frequency": "Every 8 hours"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("pmrMedicationRid", res.body.data.rid); bru.setVar("pmrMedicationVersion", 0); }
+}
+
+docs {
+  201 { rid }. drug ATC or SFDA, dose UCUM, route SNOMED CT; status default active (entered-in-
+  error refused). `MEDICATION_CREATE`.
+}

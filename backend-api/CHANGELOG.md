@@ -3,6 +3,67 @@
 Every change to what the frontend can call. **BREAKING** marks changes that need a frontend
 update. Dates are release dates (merge to `main`, deployed to Render).
 
+## v1.6 — 27 Dec 2026 (PMR sprint 3; GAP-019 to GAP-022, GAP-025)
+
+Docs: [v1.6](v1.6/README.md). Nothing that already worked changes. The new PMR writes differ
+from the PMR OpenAPI v1.0 contract in the places listed under **Differs from the PMR contract**.
+
+### Added — PMR history tabs and patient record
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /api/v1/pmr/patients/{patientRid}/vitals?from=&to=&encounterRid=` | `VITALS_READ` | Vitals tab across encounters: default last 7 days, at most 90 (422); `latest`, `series` (each point with `encounterRid`), NEWS2 (GAP-019) |
+| `GET /api/v1/pmr/patients/{patientRid}/diagnoses?status=&page=&size=` | `PMR_READ` | Diagnosis history across encounters, newest first, `recordedByDisplay` (GAP-020) |
+| `GET /api/v1/pmr/patients/{patientRid}/appointments?when=&from=&to=&status=&page=&size=` | `APPOINTMENT_MGMT_READ` | This patient only, filtered by the server; FHIR Appointment.status (GAP-021) |
+| `GET /api/v1/pmr/patients/{patientRid}/allergies` | `ALLERGY_READ` | Status, items with `version` and `onset`, NKA / NKDA `assertion` |
+| `POST /api/v1/pmr/patients/{patientRid}/allergies` | `ALLERGY_CREATE` | An allergy (SNOMED CT) **or** an NKA / NKDA statement: both or neither 422; statement next to an active allergy 409 `CONFLICT` |
+| `PATCH /api/v1/pmr/allergies/{allergyRid}` | `ALLERGY_CREATE` | Clinical / verification status with `version`; entered-in-error is final (409 `INVALID_STATUS_TRANSITION`) |
+| `GET /api/v1/pmr/patients/{patientRid}/medications?status=` | `MEDICATION_READ` | FHIR MedicationStatement, active first (GAP-022) |
+| `POST /api/v1/pmr/patients/{patientRid}/medications` | `MEDICATION_CREATE` (new) | Record a medication (ATC / SFDA code, UCUM dose, SNOMED route) |
+| `PATCH /api/v1/pmr/medications/{medicationRid}` | `MEDICATION_CREATE` | Status / end with `version`; entered-in-error is final |
+| `PATCH /api/v1/pmr/patients/{patientRid}` | `PATIENT_MGMT_UPDATE` | Names, birth date, sex, mobile, `nationalityIso2` (needs `PMR_VIEW_NATIONALITY`, else 403), with the banner's `version` |
+| `POST` / `DELETE /api/v1/pmr/patients/{patientRid}/identity-verification` | `PATIENT_MGMT_UPDATE` | Set / clear ID verification; `method` = HL7 v2 0203 type the patient has (GAP-003) |
+| `POST /api/v1/pmr/patients/{patientRid}/flags`, `PATCH /api/v1/pmr/flags/{flagRid}` | `PATIENT_MGMT_UPDATE` | Manual alerts `V` / `I` / `F` / `D`; one active per letter; manual `N` 422; `V` keeps the VIP mark in step (GAP-004) |
+
+### Added — PMR action bar
+
+Each follows the banner's `availableActions` and writes through the EMR service; EMR errors come
+back unchanged. Each answers 403 `FORBIDDEN` without the permission, 409 `PATIENT_DECEASED`,
+409 `ENCOUNTER_CLOSED`, 422 when `patientRid` is not the encounter's patient, 404 for another
+tenant.
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `POST /api/v1/pmr/encounters/{encounterRid}/orders` | `LABORATORY_CREATE` (lab) / `RADIOLOGY_CREATE` (rad) | 201 `{ rid }`; order number generated |
+| `POST /api/v1/pmr/encounters/{encounterRid}/vitals` | `VITALS_CREATE` | One reading set; 201 `{ rids, point, flags, critical }` |
+| `POST /api/v1/pmr/encounters/{encounterRid}/diagnoses` | `DIAGNOSIS_CREATE` | ICD-10; `primary` → PRIMARY else SECONDARY; second active PRIMARY 409 `CONFLICT` |
+| `POST /api/v1/pmr/patients/{patientRid}/appointments` | `APPOINTMENT_MGMT_CREATE` | 409 `SLOT_TAKEN`; 409 `ENCOUNTER_CLOSED` when the latest encounter is closed (being confirmed with the business) |
+| `POST /api/v1/pmr/encounters/{encounterRid}/transfer` | `ADT_MGMT_UPDATE` | Ward / room / bed within the encounter's branch; 409 `NOT_ADMITTED` |
+| `POST /api/v1/pmr/encounters/{encounterRid}/discharge` | `ADT_MGMT_UPDATE` | HL7 0112 disposition; `expired` marks the patient deceased; 409 `NOT_ADMITTED` |
+
+### Differs from the PMR contract (PMR OpenAPI v1.0)
+
+- Orders: `name` is added and required (plain text until the order catalogue, GAP-015).
+- Vitals write: the response is `{ rids, point, flags, critical }`, not `{ rid }`.
+- Diagnoses write: `display { en, ar }` is added and required; `onsetDate` is added.
+- Appointments write: `provider` must be a practitioner's user id (`GET /pmr/practitioners`),
+  else 422; `durationMinutes` and `encounterRid` are added.
+- Transfer: `toRoom` is added; `toBranchId` must be the encounter's branch (else 422, GAP-016).
+- Discharge: disposition `other` needs `note`.
+- `DELETE …/identity-verification` returns 200 with the new patient `version`, not 204.
+
+### Changed (additive)
+
+- `GET /pmr/patients/{patientRid}/banner`: `alerts[].rid` and `alerts[].version` (absent for a
+  `V` derived from the VIP mark).
+- `PUT /emr/patients/{rid}`: optional `nationalityIso2` (ISO 3166-1 alpha-2; needs
+  `PMR_VIEW_NATIONALITY`, else 403).
+- `POST /emr/adt/discharge`: optional `dischargeNote` (≤ 500); the response is unchanged.
+- Permission added: `MEDICATION_CREATE` (DOCTOR, PHARMACIST, TENANT_ADMIN). **Users must sign
+  in again** to receive it.
+- Audit log: entity types `ALLERGY`, `MEDICATION`, `FLAG`; patient rows `IDENTITY_VERIFIED` /
+  `IDENTITY_CLEARED`.
+
 ## v1.5 — 23 Dec 2026 (PMR sprint 2; fixes for GAP-007, GAP-013, GAP-017)
 
 Docs: [v1.5](v1.5/README.md). One behaviour change (nationality); everything else is additive.

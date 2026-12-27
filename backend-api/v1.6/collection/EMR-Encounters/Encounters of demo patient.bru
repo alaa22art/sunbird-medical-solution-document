@@ -1,0 +1,15 @@
+meta {
+  name: Encounters of demo patient
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/emr/patients/{{demoPatientRid}}/encounters?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Run 'Get demo patient by MRN' first to set demoPatientRid.
+}

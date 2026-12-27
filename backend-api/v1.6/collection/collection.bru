@@ -1,0 +1,22 @@
+headers {
+  X-Tenant-Id: {{tenantId}}
+  X-Branch-Id: {{branchId}}
+}
+
+docs {
+  # Sunbird API collection
+
+  1. Pick the `local` or `render` environment.
+  2. In the environment, fill the secret variables `username` and `password` (Bruno keeps
+     secret values on your machine only; never commit them). Test logins are shared privately.
+  3. Run **Auth / Login**. Bruno's cookie jar keeps `access_token` and `refresh_token` and sends
+     them on every later request. No Authorization header is used anywhere.
+  4. Run the folders in order (Patients, Encounters, Dashboard, FHIR). Post-response scripts
+     store the rids the next requests need (`patientRid`, `demoPatientRid`, `encounterRid`, ...).
+
+  `X-Tenant-Id` is needed only for a platform admin without a tenant; for other users it may
+  equal their own tenant. `X-Branch-Id` is the branch picked in the UI.
+  Demo data: tenant AR-MED-001, patients MRN-2026-00001 to MRN-2026-00010.
+  tenantId / branchId in `render` are the local ids; if Render's database differs, copy
+  AR-MED-001's ids from GET /tenants and GET /branches into the environment.
+}

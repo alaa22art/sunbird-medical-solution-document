@@ -1,0 +1,26 @@
+meta {
+  name: Transfer
+  type: http
+  seq: 36
+}
+
+post {
+  url: {{baseUrl}}/pmr/encounters/{{pmrEncounterRid}}/transfer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{pmrPatientRid}},
+    "toWard": "W3",
+    "toRoom": "312",
+    "toBed": "B",
+    "reason": "Step-down"
+  }
+}
+
+docs {
+  TRANSFER (ADT A02). Needs an active admission (409 NOT_ADMITTED). Same branch only:
+  toBranchId other than the encounter's branch → 422. 201 { rid }. `ADT_MGMT_UPDATE`.
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Update medication
+  type: http
+  seq: 26
+}
+
+patch {
+  url: {{baseUrl}}/pmr/medications/{{pmrMedicationRid}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "version": {{pmrMedicationVersion}},
+    "status": "stopped"
+  }
+}
+
+docs {
+  status and / or end with version. end before start → 422; entered-in-error is final. Returns {
+  rid, version }. `MEDICATION_CREATE`.
+}

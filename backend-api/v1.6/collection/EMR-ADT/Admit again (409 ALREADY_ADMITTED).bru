@@ -1,0 +1,22 @@
+meta {
+  name: Admit again (409 ALREADY_ADMITTED)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/admit
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{adtEncounterRid}},
+    "wardCode": "WARD-A"
+  }
+}
+
+docs {
+  Expect 409 ALREADY_ADMITTED.
+}

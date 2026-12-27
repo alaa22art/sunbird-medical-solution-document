@@ -1,0 +1,19 @@
+meta {
+  name: Summary
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/summary
+  body: none
+  auth: none
+}
+
+docs {
+  Summary tab. Optional `encounterRid` (default: the latest open encounter). Includes
+  `earlyWarning` (NEWS2; `score`/`band` null with `insufficientData` when a required vital is
+  missing), `visitHistory.readmission30d` / `edReturn72h` with `readmissionOf` / `edReturnOf`,
+  and `activeDiagnoses` across encounters. `safety` and `ordersResults` only for the result
+  types the caller may read. Needs PMR_READ.
+}

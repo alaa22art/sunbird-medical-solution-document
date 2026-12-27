@@ -1,0 +1,32 @@
+meta {
+  name: Add diagnosis
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emr/diagnoses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{opdEncounterRid}},
+    "diagnosisCode": "E11.9",
+    "diagnosisDesc": "Type 2 diabetes mellitus without complications",
+    "diagnosisDescAr": "داء السكري من النوع 2 بدون مضاعفات",
+    "diagnosisType": "PRIMARY",
+    "diagnosisRank": 1,
+    "onsetDate": "2020-06-01",
+    "diagnosedBy": "DR002"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("diagnosisRid", res.body.data.rid); bru.setVar("diagnosisVersion", res.body.data.version); }
+}
+
+docs {
+  Run EMR ADT / Register outpatient visit first. A second ACTIVE PRIMARY on the same encounter is 409 CONFLICT.
+}

@@ -1,0 +1,11 @@
+meta {
+  name: Patient change log
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/emr/patients/{{patientRid}}/log
+  body: none
+  auth: none
+}

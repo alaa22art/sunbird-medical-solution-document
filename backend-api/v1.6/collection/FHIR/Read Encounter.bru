@@ -1,0 +1,11 @@
+meta {
+  name: Read Encounter
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/fhir/Encounter/{{encounterFhirId}}
+  body: none
+  auth: none
+}

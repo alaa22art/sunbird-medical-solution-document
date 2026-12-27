@@ -1,0 +1,72 @@
+meta {
+  name: Bundle rollback (404 on entry 1)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/fhir/Bundle
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "fullUrl": "urn:uuid:7d1f5c2e-0b6a-4f0e-9f61-3c2a5b8e9d01",
+        "resource": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "MR"
+                  }
+                ]
+              },
+              "system": "http://rmc.sa/fhir/identifier/mrn",
+              "value": "{{fhirMrn}}"
+            }
+          ],
+          "name": [
+            {
+              "family": "Al-Dossari",
+              "given": [
+                "Nora"
+              ]
+            }
+          ],
+          "gender": "female",
+          "birthDate": "1999-02-03"
+        },
+        "request": {
+          "method": "POST",
+          "url": "Patient"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Encounter",
+          "status": "finished"
+        },
+        "request": {
+          "method": "PUT",
+          "url": "Encounter/encounter-does-not-exist"
+        }
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  bru.setVar("fhirMrn", "MRN-FHIR-" + Date.now());
+}
+
+docs {
+  Entry 1 fails (404): OperationOutcome with issue.expression Bundle.entry[1]; the patient of entry 0 is not kept.
+}

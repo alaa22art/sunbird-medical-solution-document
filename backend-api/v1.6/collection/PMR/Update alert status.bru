@@ -1,0 +1,23 @@
+meta {
+  name: Update alert status
+  type: http
+  seq: 31
+}
+
+patch {
+  url: {{baseUrl}}/pmr/flags/{{pmrFlagRid}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "version": {{pmrFlagVersion}},
+    "status": "inactive"
+  }
+}
+
+docs {
+  status active | inactive | entered-in-error (final). rid / version come from the banner's
+  alerts. Returns { rid, version }. `PATIENT_MGMT_UPDATE`.
+}

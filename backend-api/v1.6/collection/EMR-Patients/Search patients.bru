@@ -1,0 +1,11 @@
+meta {
+  name: Search patients
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/emr/patients/search?q=Al-&page=0&size=20
+  body: none
+  auth: none
+}

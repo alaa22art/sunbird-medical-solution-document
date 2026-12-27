@@ -1,0 +1,28 @@
+meta {
+  name: Book appointment
+  type: http
+  seq: 35
+}
+
+post {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/appointments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "start": "2027-01-22T10:00:00+03:00",
+    "clinic": "CARD",
+    "provider": "{{pmrPractitionerId}}",
+    "reason": "Follow-up",
+    "durationMinutes": 30,
+    "encounterRid": {{pmrEncounterRid}}
+  }
+}
+
+docs {
+  BOOK_APPOINTMENT. provider = a `userId` from Practitioners (not a practitioner → 422). start not
+  in the past. Same provider at the same time → 409 SLOT_TAKEN. A closed latest encounter → 409
+  ENCOUNTER_CLOSED. 201 { rid }. `APPOINTMENT_MGMT_CREATE`.
+}

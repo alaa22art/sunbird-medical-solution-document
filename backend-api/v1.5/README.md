@@ -1,4 +1,7 @@
-# Sunbird backend API — v1.5 (current)
+# Sunbird backend API — v1.5
+
+> **Superseded by [v1.6](../v1.6/README.md)** (27 Dec 2026), which keeps all of these endpoints
+> unchanged and adds the PMR sprint 3 endpoints. Read v1.6 for new work.
 
 Released **23 Dec 2026** (PMR sprint 2 and the GAP-007/013/017 fixes). Running on Render since
 then. 136 endpoints: everything in [v1.4](../v1.4/README.md), plus 10 PMR endpoints (list view,

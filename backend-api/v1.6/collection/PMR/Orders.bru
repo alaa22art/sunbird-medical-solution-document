@@ -1,0 +1,25 @@
+meta {
+  name: Orders
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/orders?page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 50
+  ~status: in-progress
+  ~from: 2026-12-01
+  ~to: 2026-12-31
+  ~encounterRid: {{pmrEncounterRid}}
+}
+
+docs {
+  Orders tab: lab and radiology orders across encounters, newest first. `code` is for
+  integration only; show `display`. Same type rules as Results.
+}

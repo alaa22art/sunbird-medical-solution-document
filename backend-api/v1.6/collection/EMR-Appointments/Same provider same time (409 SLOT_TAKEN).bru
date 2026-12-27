@@ -1,0 +1,25 @@
+meta {
+  name: Same provider same time (409 SLOT_TAKEN)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/emr/appointments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{demoPatientRid}},
+    "placerAppointmentId": "{{apptId}}-2",
+    "startDatetime": "{{apptStart}}",
+    "durationMinutes": 15,
+    "providerId": "{{provider}}"
+  }
+}
+
+docs {
+  Overlaps the booked [10:00, 10:30). errors[0] names the clashing appointment.
+}

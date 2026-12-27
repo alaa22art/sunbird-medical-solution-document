@@ -1,0 +1,15 @@
+meta {
+  name: Orders of encounter
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/emr/orders/encounter/{{labEncounterRid}}?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Only the types you may read (LABORATORY_READ / RADIOLOGY_READ).
+}

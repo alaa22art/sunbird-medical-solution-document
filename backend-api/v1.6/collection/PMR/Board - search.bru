@@ -1,0 +1,15 @@
+meta {
+  name: Board - search
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/pmr/board?q={{demoMrn}}
+  body: none
+  auth: none
+}
+
+params:query {
+  q: {{demoMrn}}
+}

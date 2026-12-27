@@ -1,0 +1,34 @@
+meta {
+  name: Place radiology order
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/emr/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{labEncounterRid}},
+    "placerOrderNumber": "{{radOrderNumber}}",
+    "orderType": "RAD",
+    "serviceCode": "36643-5",
+    "serviceName": "Chest X-ray 2 views",
+    "bodySite": "Chest"
+  }
+}
+
+script:pre-request {
+  bru.setVar("radOrderNumber", "RAD-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("radOrderRid", res.body.data.rid); bru.setVar("radOrderVersion", res.body.data.version); }
+}
+
+docs {
+  Needs RADIOLOGY_CREATE (DOCTOR, TENANT_ADMIN).
+}

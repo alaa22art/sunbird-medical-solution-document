@@ -1,0 +1,28 @@
+meta {
+  name: Transfer
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/emr/adt/transfer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{adtEncounterRid}},
+    "toWard": "WARD-B",
+    "toBed": "BED-C",
+    "transferReason": "Intensive monitoring required"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("admitVersion", res.body.data.admissionVersion); }
+}
+
+docs {
+  A02. fromWard/fromRoom/fromBed default to the admission's current location.
+}

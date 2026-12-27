@@ -1,0 +1,29 @@
+meta {
+  name: Record vitals
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{baseUrl}}/pmr/encounters/{{pmrEncounterRid}}/vitals
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{pmrPatientRid}},
+    "at": "{{$isoTimestamp}}",
+    "hr": 112,
+    "bpSys": 98,
+    "bpDia": 61,
+    "rr": 22,
+    "spo2": 93,
+    "tempC": 38.6
+  }
+}
+
+docs {
+  RECORD_VITALS. At least one value; `at` not in the future. 201 { rids, point, flags,
+  critical }: flags are HL7 0078 per value, computed by the EMR. `VITALS_CREATE`.
+}

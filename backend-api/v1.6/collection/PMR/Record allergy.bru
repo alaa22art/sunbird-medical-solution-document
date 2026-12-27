@@ -1,0 +1,40 @@
+meta {
+  name: Record allergy
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/allergies
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "encounterRid": {{pmrEncounterRid}},
+    "substance": {
+      "system": "http://snomed.info/sct",
+      "code": "764146007",
+      "display": {
+        "en": "Penicillin",
+        "ar": "بنسلين"
+      }
+    },
+    "category": "medication",
+    "criticality": "high",
+    "verificationStatus": "confirmed",
+    "reaction": "Anaphylaxis",
+    "reactionSeverity": "severe"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("pmrAllergyRid", res.body.data.rid); bru.setVar("pmrAllergyVersion", 0); }
+}
+
+docs {
+  201 { rid }. A new active allergy retracts NKA / NKDA. encounterRid optional (an open
+  encounter of the patient; closed → 409 ENCOUNTER_CLOSED). Substance must be SNOMED CT.
+  `ALLERGY_CREATE`.
+}

@@ -1,0 +1,60 @@
+meta {
+  name: Create patient
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emr/patients
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "mrn": "{{newMrn}}",
+    "firstName": "Layla",
+    "middleName": "Saleh",
+    "lastName": "Al-Harbi",
+    "firstNameAr": "ليلى",
+    "lastNameAr": "الحربي",
+    "dateOfBirth": "1990-04-12",
+    "gender": "F",
+    "nationalId": "1078901234",
+    "nationalIdType": "NID",
+    "maritalStatus": "M",
+    "nationality": "SAU",
+    "bloodType": "A+",
+    "language": "AR",
+    "isVip": false,
+    "contact": {
+      "phoneMobile": "0501112233",
+      "email": "layla.harbi@email.sa",
+      "addressLine1": "Olaya Street, Building 7",
+      "city": "Riyadh",
+      "region": "Riyadh Region",
+      "postalCode": "12211",
+      "country": "SAU",
+      "emergencyName": "Faisal Al-Harbi",
+      "emergencyRelation": "Husband",
+      "emergencyPhone": "0504445566"
+    },
+    "identifiers": [
+      {
+        "idType": "INSURANCE",
+        "idValue": "INS-2026-7788",
+        "issuingCountry": "SAU",
+        "expiryDate": "2027-12-31",
+        "isPrimary": false
+      }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("patientRid", res.body.data.rid); bru.setVar("patientVersion", res.body.data.version); }
+}
+
+docs {
+  201 Created. Change newMrn in the environment to create another one; 409 MRN_EXISTS if it is taken.
+}

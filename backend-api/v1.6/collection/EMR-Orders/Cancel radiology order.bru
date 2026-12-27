@@ -1,0 +1,22 @@
+meta {
+  name: Cancel radiology order
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/emr/orders/{{radOrderRid}}/cancel
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cancelReason": "Ordered in error",
+    "version": {{radOrderVersion}}
+  }
+}
+
+docs {
+  Only while ORDERED. Needs RADIOLOGY_DELETE for a RAD order.
+}

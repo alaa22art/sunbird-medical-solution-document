@@ -1,0 +1,25 @@
+meta {
+  name: Results
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/results?page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 50
+  ~category: lab
+  ~abnormalOnly: true
+  ~encounterRid: {{pmrEncounterRid}}
+}
+
+docs {
+  Results tab: one line per observation across encounters, critical first, then abnormal,
+  then newest. `unread` is per user (see "Results seen"). Lab lines need LABORATORY_READ,
+  radiology lines RADIOLOGY_READ; either code opens the endpoint.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Book
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emr/appointments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "patientRid": {{demoPatientRid}},
+    "placerAppointmentId": "{{apptId}}",
+    "appointmentType": "FOLLOW_UP",
+    "appointmentReason": "Review lab results",
+    "startDatetime": "{{apptStart}}",
+    "durationMinutes": 30,
+    "clinicCode": "CLINIC-OPD-01",
+    "providerId": "{{provider}}"
+  }
+}
+
+script:pre-request {
+  const d = new Date(Date.now() + 86400000).toISOString().slice(0, 10); bru.setVar("apptStart", d + "T10:00:00Z"); bru.setVar("apptLater", d + "T11:00:00Z"); bru.setVar("apptId", "APT-" + Date.now()); bru.setVar("provider", "DR-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("appointmentRid", res.body.data.rid); bru.setVar("appointmentVersion", res.body.data.version); }
+}
+
+docs {
+  Tomorrow 10:00 UTC. Run EMR Patients / Get demo patient first (sets demoPatientRid).
+}

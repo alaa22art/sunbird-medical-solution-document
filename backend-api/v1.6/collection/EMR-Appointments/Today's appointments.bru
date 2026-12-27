@@ -1,0 +1,15 @@
+meta {
+  name: Today's appointments
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/emr/appointments/today?clinicCode=CLINIC-OPD-01&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Today = the UTC day; start order. Optional providerId and status.
+}

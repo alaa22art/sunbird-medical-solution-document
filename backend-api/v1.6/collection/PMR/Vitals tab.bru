@@ -1,0 +1,17 @@
+meta {
+  name: Vitals tab
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/vitals
+  body: none
+  auth: none
+}
+
+docs {
+  Vitals across encounters (default the last 7 days; at most 90 days, else 422 on `from`; from
+  after to → 422). `latest`, `series` oldest first (each point with its `encounterRid`) and
+  NEWS2 `earlyWarningScore` (null when data is missing). `VITALS_READ`.
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Cancel admission
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/emr/adt/admit/{{admitRid}}/cancel
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cancelReason": "Patient refused admission",
+    "version": {{admitVersion}}
+  }
+}
+
+docs {
+  A11. Only an ACTIVE admission; the admission and its encounter become CANCELLED.
+}

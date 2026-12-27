@@ -1,0 +1,22 @@
+meta {
+  name: Diagnosis history
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/pmr/patients/{{pmrPatientRid}}/diagnoses?status=active,resolved&page=0&size=50
+  body: none
+  auth: none
+}
+
+params:query {
+  status: active,resolved
+  page: 0
+  size: 50
+}
+
+docs {
+  Diagnoses across encounters, newest first (GAP-020). `status` active | resolved | entered-in-
+  error (default active,resolved). `recordedByDisplay { en, ar }`. `PMR_READ`.
+}
