@@ -27,6 +27,8 @@
 | [GAP-016](#gap-016) | New API | PMR / S16 | Ward/room/bed location catalogue and cross-branch transfer | Answered — waiting for business input |
 | [GAP-023](#gap-023) | New API | PMR / S13 Coverage | Patient coverage and pre-authorisations | Answered — deferred (NPHIES phase) |
 | [GAP-024](#gap-024) | New API | PMR / S14 Audit | Patient-scoped clinical audit history | Answered — PMR sprint 4 |
+| [GAP-026](#gap-026) | Clarification | PMR / Patient Board | Saving the last Patient Board view (Cards or List) | Open |
+| [GAP-027](#gap-027) | New API | PMR / Patient List (folders) | "All patients" folder for the Patient List | Open |
 
 <a id="gap-014"></a>
 ### GAP-014 — Late entry documentation on closed encounters
@@ -95,6 +97,8 @@
 - **Backend answer (23 Dec 2026):** Deferred to the **NPHIES phase** (backend decision 11): coverage and
   pre-authorisation depend on NPHIES eligibility, which needs the external-system integration
   first. Show coverage as unavailable until then.
+- **Frontend progress:** The Coverage tab shows explicit unavailable states for eligibility,
+  policy and pre-authorisations. The API gap remains open.
 
 <a id="gap-024"></a>
 ### GAP-024 — Patient-scoped clinical audit history
@@ -112,6 +116,38 @@
 - **Backend answer (23 Dec 2026):** Planned for **PMR sprint 4**: `GET /pmr/patients/{rid}/audit`, paged,
   patient-scoped (record views, which v1.4 already records as VIEW_RECORD, and clinical
   changes), actor, event, time, affected record; admin only. No export in the first version.
+- **Frontend progress:** The Audit tab displays patient profile changes only; it does not present
+  the tenant-wide Admin Audit Log as a patient-scoped clinical history. The API gap remains open.
+
+<a id="gap-026"></a>
+### GAP-026 — Saving the last Patient Board view (Cards or List)
+
+- **Type:** `Clarification` · **Status:** `Open` · **Found in:** `v1.5` · **Module / Screen:** PMR / Patient Board
+- **Current:** The PMR nav link opens the board view (Cards or List) the user used last.
+  `PUT /api/v1/pmr/me/preferences` saves `UiPreferences`, but `density` only accepts
+  `rows | table`, so it cannot record a Cards choice. The frontend saves the last view in the
+  browser's `localStorage` instead, so it is not kept across devices.
+- **What is needed:** Confirm how the last view should be saved: add `cards` to
+  `UiPreferences.density`, or add a field such as `boardView: 'cards' | 'list'`. Either way, it
+  should be returned in `/pmr/context` with the other preferences.
+- **Frontend follow-up:** Once released, read and write the server preference and remove the
+  `localStorage` fallback.
+
+<a id="gap-027"></a>
+### GAP-027 — "All patients" folder for the Patient List
+
+- **Type:** `New API` · **Status:** `Open` · **Found in:** `v1.5` · **Module / Screen:** PMR / Patient List (folders)
+- **Current:** `GET /api/v1/pmr/list` requires `folder`. The documented values are
+  `MY | WARD:<code> | PREADMIT | CLOSED_24H | NEW_RESULTS`, and `MY` only returns encounters
+  where the caller is the attending. A user who is not attending any patient sees an empty
+  "My patients" folder, and the List view has no way to show all of the tenant's patients the
+  way the Cards view does.
+- **What is needed:** Add an `ALL` folder to `GET /pmr/folders` and `GET /pmr/list`. It should
+  return every board row in the caller's scope, with the same filters and counts as
+  `GET /pmr/board` (`encounterState=ACTIVE` by default). Alternatively, confirm that `MY`
+  should return all patients.
+- **Frontend follow-up:** Once released, show the new folder and make it the List view's default
+  folder (it is `MY` today).
 
 ---
 
@@ -128,10 +164,10 @@ verification.
 
 | ID | Type | Module / Screen | Topic | Verified |
 |---|---|---|---|---|
-| [GAP-019](#gap-019) | New API | PMR / S09 Vitals | Patient-level vitals and date-range filtering | Not yet verified by frontend |
-| [GAP-020](#gap-020) | New API | PMR / S10 Diagnoses | Diagnosis history across encounters | Not yet verified by frontend |
-| [GAP-021](#gap-021) | New API | PMR / S11 Appointments | Patient appointment history and server-side filtering | Not yet verified by frontend |
-| [GAP-022](#gap-022) | New API | PMR / S12 Allergies & Medications | Patient medication list | Not yet verified by frontend |
+| [GAP-019](#gap-019) | New API | PMR / S09 Vitals | Patient-level vitals and date-range filtering | Frontend implemented and mock-tested; live verification pending |
+| [GAP-020](#gap-020) | New API | PMR / S10 Diagnoses | Diagnosis history across encounters | Frontend implemented and mock-tested; live verification pending |
+| [GAP-021](#gap-021) | New API | PMR / S11 Appointments | Patient appointment history and server-side filtering | Frontend implemented and mock-tested; live verification pending |
+| [GAP-022](#gap-022) | New API | PMR / S12 Allergies & Medications | Patient medication list | Not yet verified; frontend medication work deferred |
 | [GAP-025](#gap-025) | Clarification | PMR / S05, S09–S12 | Deployed PMR Swagger and versioned docs differ | Not yet verified by frontend |
 
 <a id="gap-019"></a>
@@ -147,6 +183,10 @@ verification.
 - **Backend answer (23 Dec 2026):** Planned for **PMR sprint 3**: `GET /pmr/patients/{rid}/vitals` with the
   latest grid and trend series across encounters, `from`/`to` filters.
 - **Released (27 Dec 2026):** `GET /pmr/patients/{patientRid}/vitals?from=&to=&encounterRid=` ([06-history-tabs](v1.6/pmr/06-history-tabs.md#get-pmr-patients-patientrid-vitals)): every encounter of the patient, default the last 7 days, at most 90 (422 beyond), `latest` grid and `series` points each with its `encounterRid`, NEWS2 per time point.
+- **Frontend progress:** Patient-wide 72-hour and 7-day trends use this endpoint. Encounter NEWS2
+  uses a server-calculated 24-hour window ending now for open encounters or at the latest
+  recorded vital for closed encounters. Request and UI tests use mocks; populated live cases
+  have not been verified.
 
 <a id="gap-020"></a>
 #### GAP-020 — Diagnosis history across encounters
@@ -162,6 +202,9 @@ verification.
 - **Backend answer (23 Dec 2026):** Planned for **PMR sprint 3**: `GET /pmr/patients/{rid}/diagnoses`, paged
   history across encounters with status filter (see also GAP-010).
 - **Released (27 Dec 2026):** `GET /pmr/patients/{patientRid}/diagnoses?status=` ([06-history-tabs](v1.6/pmr/06-history-tabs.md#get-pmr-patients-patientrid-diagnoses)): paged history across encounters, newest first, each with `encounterRid`, status and `recordedByDisplay`. Without `status`, everything except entered-in-error.
+- **Frontend progress:** The Diagnoses tab uses patient-wide history and server-side status
+  filtering, with a read-only encounter view for selected closed visits. UI tests use mocks;
+  live verification of the patient-level history remains pending.
 
 <a id="gap-021"></a>
 #### GAP-021 — Patient appointment history and server-side filtering
@@ -177,6 +220,10 @@ verification.
 - **Backend answer (23 Dec 2026):** Planned for **PMR sprint 3**: `GET /pmr/patients/{rid}/appointments`
   (upcoming/past, date range, status), filtered by the server.
 - **Released (27 Dec 2026):** `GET /pmr/patients/{patientRid}/appointments?when=&from=&to=&status=` ([06-history-tabs](v1.6/pmr/06-history-tabs.md#get-pmr-patients-patientrid-appointments)): only this patient, filtered by the server; `when` = upcoming (default) / past / all; `status` is FHIR Appointment.status (SCHEDULED and MODIFIED → `booked`, CANCELLED → `cancelled`).
+- **Frontend progress:** The Appointments tab uses patient-scoped upcoming/past queries with
+  optional status and inclusive UTC date filters on every page. The calendar prevents inverted
+  date ranges. Request and UI tests use mocks; live verification of the patient-level history
+  and filters remains pending.
 
 <a id="gap-022"></a>
 #### GAP-022 — Patient medication list
@@ -193,6 +240,7 @@ verification.
   dose with UCUM unit, route, frequency, status, start/end. Missing data is reported as such,
   never as "no medications".
 - **Released (27 Dec 2026):** `GET /pmr/patients/{patientRid}/medications?status=` ([08-medications](v1.6/pmr/08-medications.md)), plus `POST` to record and `PATCH /pmr/medications/{medicationRid}` to change (new permission `MEDICATION_CREATE`: sign in again). An empty list means nothing is recorded, not "no medications".
+- **Frontend scope:** All medication work is out of scope for now, including further verification of the existing read view and medication recording or updates. This does not change the backend's resolved status or defer allergy work.
 
 <a id="gap-025"></a>
 #### GAP-025 — Deployed PMR Swagger and versioned docs differ
@@ -274,6 +322,9 @@ verification.
   and an explicit `insufficientData` state listing the missing parameters. Keep "Not available
   yet" until then.
 - **Released (23 Dec 2026):** Summary `earlyWarning` ([05-record-tabs](v1.5/pmr/05-record-tabs.md)): NEWS2 (RCP 2017, SpO2 scale 1) with `score`, `band`, `calculatedAt`, per-parameter points; when a parameter is missing, `score`/`band` are null and `insufficientData` lists what is missing. Never estimated.
+- **Frontend progress:** Summary shows the server-calculated score and insufficient-data state;
+  the Vitals tab also displays encounter-scoped server NEWS2. Scored encounter cases are
+  covered by mocks only, not verified live.
 
 <a id="gap-009"></a>
 #### GAP-009 — Readmission (30 days) and ED return (72 h) flags
@@ -435,6 +486,9 @@ verification.
   [07-allergies](v1.6/pmr/07-allergies.md). A request records either an allergy or an NKA /
   NKDA statement (both or neither: 422); a statement while an allergy is active is 409
   `CONFLICT`; a new active allergy retracts the statement; `entered-in-error` is final.
+- **Frontend progress:** The allergy view, recording, NKA/NKDA assertion and status-update
+  workflows are implemented with permission and encounter-state checks. Their v1.6 operations
+  have mocked test coverage; clinical writes have not been verified live.
 
 <a id="gap-003"></a>
 #### GAP-003 — Patient ID verification state
@@ -452,6 +506,8 @@ verification.
 - **v1.6 follow-up (27 Dec 2026):** `POST /pmr/patients/{patientRid}/identity-verification`
   sets it (`method` = an HL7 v2 table 0203 identifier type the patient has) and `DELETE` clears
   it (200 with the new patient `version`): [09-patient-details-and-alerts](v1.6/pmr/09-patient-details-and-alerts.md).
+- **Frontend follow-up:** The identity verification workflow and UI need business input from Alaa
+  before implementation. The backend verification status and endpoints remain released.
 
 <a id="gap-004"></a>
 #### GAP-004 — Deceased status and non-VIP clinical alerts
@@ -475,6 +531,8 @@ verification.
   VIP mark in step). Banner `alerts[]` now carry `rid` and `version`. A discharge with
   disposition `expired` (PMR) or EXPIRED / 20 (EMR) marks the patient deceased:
   [09-patient-details-and-alerts](v1.6/pmr/09-patient-details-and-alerts.md), [10-actions](v1.6/pmr/10-actions.md).
+- **Frontend follow-up:** The workflow and UI for adding and ending manual alerts need business
+  input from Alaa before implementation. The backend alert endpoints remain released.
 
 ### v1.3 (hotfix)
 
