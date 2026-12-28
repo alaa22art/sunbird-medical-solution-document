@@ -18,6 +18,24 @@
 
 ---
 
+## Live test data on Render (28 Dec 2026)
+
+For live verification, the backend team created these patients on Render through the API
+(tenant `AR-MED-001`, branch `MAI`; script `doc/frontend/test-data/seed-pmr-test-data.ps1` in the
+backend repo). Use quick find with the MRN, or the board.
+
+| MRN | patientRid | Shows | Gaps |
+|---|---|---|---|
+| `MRN-CRIT-12281150` | 11 | Inpatient (WARD-A): an open critical result (potassium 6.8 HH), an acknowledged one with action taken (glucose 2.1 LL), NEWS2 scored from a full vitals set, active **high** allergy (penicillin), a medication, alert F, ID verified, attending name | 002, 003, 004, 007, 008, 011, 017, 019, 022 |
+| `MRN-DC-12281150` | 12 | Day case (ENDOSCOPY, class `DC`), NKDA statement, alerts V (VIP) and I | 002, 004, 012 |
+| `MRN-READM-12281150` | 13 | Two inpatient stays (discharged yesterday, readmitted today): readmission flag; diagnoses, orders and results on both stays | 006, 009, 010, 018, 020 |
+| `MRN-EDRET-12281150` | 14 | Emergency visit finished, then a new emergency visit: ED return within 72 h | 009 |
+| `MRN-DEAD-12281150` | 15 | Discharged with disposition `expired`: deceased banner, actions blocked | 004 |
+
+Nationality (GAP-013): every patient has a nationality. A user without `PMR_VIEW_NATIONALITY`
+(for example a NURSE of the tenant) sees `nationality: null`; that login is shared privately.
+The frontend is also on Render: `https://sunbird-frontend.onrender.com` (same-origin `/api`).
+
 ## Open (current release: v1.6)
 
 | ID | Type | Module / Screen | Topic | Status |
