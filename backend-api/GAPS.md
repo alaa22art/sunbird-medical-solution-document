@@ -27,8 +27,8 @@
 | [GAP-016](#gap-016) | New API | PMR / S16 | Ward/room/bed location catalogue and cross-branch transfer | Answered — waiting for business input |
 | [GAP-023](#gap-023) | New API | PMR / S13 Coverage | Patient coverage and pre-authorisations | Answered — deferred (NPHIES phase) |
 | [GAP-024](#gap-024) | New API | PMR / S14 Audit | Patient-scoped clinical audit history | Answered — PMR sprint 4 |
-| [GAP-026](#gap-026) | Clarification | PMR / Patient Board | Saving the last Patient Board view (Cards or List) | Open |
-| [GAP-027](#gap-027) | New API | PMR / Patient List (folders) | "All patients" folder for the Patient List | Open |
+| [GAP-026](#gap-026) | Clarification | PMR / Patient Board | Saving the last Patient Board view (Cards or List) | Answered — next release |
+| [GAP-027](#gap-027) | New API | PMR / Patient List (folders) | "All patients" folder for the Patient List | Answered — next release |
 
 <a id="gap-014"></a>
 ### GAP-014 — Late entry documentation on closed encounters
@@ -122,7 +122,7 @@
 <a id="gap-026"></a>
 ### GAP-026 — Saving the last Patient Board view (Cards or List)
 
-- **Type:** `Clarification` · **Status:** `Open` · **Found in:** `v1.5` · **Module / Screen:** PMR / Patient Board
+- **Type:** `Clarification` · **Status:** `Answered` · **Found in:** `v1.5` · **Module / Screen:** PMR / Patient Board
 - **Current:** The PMR nav link opens the board view (Cards or List) the user used last.
   `PUT /api/v1/pmr/me/preferences` saves `UiPreferences`, but `density` only accepts
   `rows | table`, so it cannot record a Cards choice. The frontend saves the last view in the
@@ -132,11 +132,16 @@
   should be returned in `/pmr/context` with the other preferences.
 - **Frontend follow-up:** Once released, read and write the server preference and remove the
   `localStorage` fallback.
+- **Backend answer (28 Dec 2026):** A new preference field `boardView` = `cards` | `list` (default
+  `cards`), saved with `PUT /pmr/me/preferences` like the other fields (send the `version`) and
+  returned in `/pmr/context` under `preferences`. Any other value is 422. It is a separate field,
+  not a `density` value: `density` stays how rows look inside the list. Built and tested in backend
+  PR #88; documented in the next docs release once it is merged.
 
 <a id="gap-027"></a>
 ### GAP-027 — "All patients" folder for the Patient List
 
-- **Type:** `New API` · **Status:** `Open` · **Found in:** `v1.5` · **Module / Screen:** PMR / Patient List (folders)
+- **Type:** `New API` · **Status:** `Answered` · **Found in:** `v1.5` · **Module / Screen:** PMR / Patient List (folders)
 - **Current:** `GET /api/v1/pmr/list` requires `folder`. The documented values are
   `MY | WARD:<code> | PREADMIT | CLOSED_24H | NEW_RESULTS`, and `MY` only returns encounters
   where the caller is the attending. A user who is not attending any patient sees an empty
@@ -148,6 +153,12 @@
   should return all patients.
 - **Frontend follow-up:** Once released, show the new folder and make it the List view's default
   folder (it is `MY` today).
+- **Backend answer (28 Dec 2026):** A new folder `ALL`, listed first in `GET /pmr/folders` and
+  always present (label "All patients" / "جميع المرضى"). `GET /pmr/list?folder=ALL` returns every
+  board row in your scope (tenant, and branch when sent), the same rows as `GET /pmr/board`, with
+  the same `encounterState` (default `ACTIVE`), `q`, `groupBy`, `sort` and paging. `MY` keeps its
+  meaning (you are the attending). Built and tested in backend PR #88; documented in the next docs
+  release once it is merged.
 
 ---
 
