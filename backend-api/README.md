@@ -3,6 +3,8 @@
 Documentation of the Sunbird Core X backend (Spring Boot) for the frontend team: every endpoint
 the backend exposes, with its permission, request, response, examples and errors.
 
+> **Plan, decisions and questions for the business:** [plan/README.md](plan/README.md) (28 Dec 2026).
+
 ## Versions
 
 | Version | Released | Contents | Status |
